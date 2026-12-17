@@ -2,10 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\SekolahController;
-// PENTING: Import Middleware yang baru dibuat
+use App\Http\Controllers\LembagaController;
 use App\Http\Middleware\IsSuperadmin;
-use App\Http\Controllers\SchoolProfileController;
+use App\Http\Controllers\LembagaProfileController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\PemdaController;
@@ -18,13 +17,6 @@ use App\Http\Controllers\AppUpdateController;
 use App\Http\Controllers\SuperadminProfileController;
 use App\Http\Controllers\DasarHukumController;
 
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes (FINAL)
-|--------------------------------------------------------------------------
-*/
-
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -35,7 +27,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
-    // LUPA PASSWORD
     Route::get('forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
     Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
     Route::get('reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
@@ -45,45 +36,35 @@ Route::middleware('guest')->group(function () {
 // Group AUTH
 Route::middleware('auth')->group(function () {
 
-    // Route::get('/dashboard', function () {
-    //     return view('dashboard');
-    // })->name('dashboard');
-
-    // Bagian Dashboard tak ubah kesini
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    // MENU PENGATURAN SEKOLAH
-    Route::get('/pengaturan-sekolah', [SchoolProfileController::class, 'index'])->name('sekolah.profile');
-    Route::put('/pengaturan-sekolah', [SchoolProfileController::class, 'update'])->name('sekolah.profile.update');
+
+    // MENU PENGATURAN LEMBAGA
+    Route::get('/pengaturan-lembaga', [LembagaProfileController::class, 'index'])->name('lembaga.profile');
+    Route::put('/pengaturan-lembaga', [LembagaProfileController::class, 'update'])->name('lembaga.profile.update');
+
     // MENU KODE SURAT
     Route::get('/kode-surat', [KodeSuratController::class, 'index'])->name('kode_surat.index');
     Route::put('/kode-surat', [KodeSuratController::class, 'update'])->name('kode_surat.update');
-    //MENU SPPD
+
+    // MENU SPPD
     Route::resource('sppd', SppdController::class);
-    // Route khusus cetak
     Route::get('/sppd/{id}/print', [SppdController::class, 'print'])->name('sppd.print');
 
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // MENU DASAR HUKUM (Accessible by both admin_sekolah and superadmin)
+    // MENU DASAR HUKUM (Accessible by both admin_lembaga and superadmin)
     Route::get('/dasar-hukum', [DasarHukumController::class, 'index'])->name('dasar_hukum.index');
     Route::put('/dasar-hukum', [DasarHukumController::class, 'update'])->name('dasar_hukum.update');
-    Route::post('/dasar-hukum/get-sekolah', [DasarHukumController::class, 'getSekolah'])->name('dasar_hukum.get_sekolah');
+    Route::post('/dasar-hukum/get-lembaga', [DasarHukumController::class, 'getLembaga'])->name('dasar_hukum.get_lembaga');
 
-    // GROUP SUPERADMIN (Sekarang sudah aman karena class IsSuperadmin sudah ada)
+    // GROUP SUPERADMIN
     Route::middleware(IsSuperadmin::class)->group(function () {
-        Route::get('/sekolah', [SekolahController::class, 'index'])->name('sekolah.index');
-        Route::get('/sekolah/{id}/edit', [SekolahController::class, 'edit'])->name('sekolah.edit');
-        Route::put('/sekolah/{id}', [SekolahController::class, 'update'])->name('sekolah.update');
-        Route::delete('/sekolah/{id}', [SekolahController::class, 'destroy'])->name('sekolah.destroy');
-        Route::post('/sekolah/{id}/reset-password', [SekolahController::class, 'resetPassword'])->name('sekolah.resetPassword');
-
-        // Master Data (Jabatan & Golongan)
-        Route::get('/master-data', [MasterDataController::class, 'index'])->name('master.index');
-        Route::post('/master-data/jabatan', [MasterDataController::class, 'storeJabatan'])->name('master.jabatan.store');
-        Route::delete('/master-data/jabatan/{id}', [MasterDataController::class, 'destroyJabatan'])->name('master.jabatan.destroy');
-        Route::post('/master-data/golongan', [MasterDataController::class, 'storeGolongan'])->name('master.golongan.store');
-        Route::delete('/master-data/golongan/{id}', [MasterDataController::class, 'destroyGolongan'])->name('master.golongan.destroy');
+        Route::get('/lembaga', [LembagaController::class, 'index'])->name('lembaga.index');
+        Route::get('/lembaga/{id}/edit', [LembagaController::class, 'edit'])->name('lembaga.edit');
+        Route::put('/lembaga/{id}', [LembagaController::class, 'update'])->name('lembaga.update');
+        Route::delete('/lembaga/{id}', [LembagaController::class, 'destroy'])->name('lembaga.destroy');
+        Route::post('/lembaga/{id}/reset-password', [LembagaController::class, 'resetPassword'])->name('lembaga.resetPassword');
 
         // ROUTE PROFIL PEMDA
         Route::get('/profil-pemda', [PemdaController::class, 'index'])->name('pemda.index');
@@ -105,19 +86,20 @@ Route::middleware('auth')->group(function () {
         // PROFIL SUPERADMIN (Ganti Password)
         Route::get('/superadmin/profile', [SuperadminProfileController::class, 'edit'])->name('superadmin.profile');
         Route::put('/superadmin/profile', [SuperadminProfileController::class, 'update'])->name('superadmin.profile.update');
-        //
-        Route::prefix('master')->name('master.')->group(function () {
 
-            // Halaman Utama
+        Route::prefix('master')->name('master.')->group(function () {
             Route::get('/', [MasterDataController::class, 'index'])->name('index');
 
-            // CRUD Jabatan
             Route::post('/jabatan', [MasterDataController::class, 'storeJabatan'])->name('jabatan.store');
             Route::get('/jabatan/{id}/edit', [MasterDataController::class, 'editJabatan'])->name('jabatan.edit');
             Route::put('/jabatan/{id}', [MasterDataController::class, 'updateJabatan'])->name('jabatan.update');
             Route::delete('/jabatan/{id}', [MasterDataController::class, 'destroyJabatan'])->name('jabatan.destroy');
 
-            // CRUD Golongan
+            Route::post('/pangkat', [MasterDataController::class, 'storePangkat'])->name('pangkat.store');
+            Route::get('/pangkat/{id}/edit', [MasterDataController::class, 'editPangkat'])->name('pangkat.edit');
+            Route::put('/pangkat/{id}', [MasterDataController::class, 'updatePangkat'])->name('pangkat.update');
+            Route::delete('/pangkat/{id}', [MasterDataController::class, 'destroyPangkat'])->name('pangkat.destroy');
+
             Route::post('/golongan', [MasterDataController::class, 'storeGolongan'])->name('golongan.store');
             Route::get('/golongan/{id}/edit', [MasterDataController::class, 'editGolongan'])->name('golongan.edit');
             Route::put('/golongan/{id}', [MasterDataController::class, 'updateGolongan'])->name('golongan.update');

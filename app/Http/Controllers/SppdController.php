@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Sppd;
 use App\Models\Pegawai;
-use App\Models\Sekolah;
+use App\Models\lembaga;
 use App\Models\Pemda;
 use App\Models\DasarHukum;
 use Illuminate\Support\Facades\Auth;
@@ -20,20 +20,20 @@ class SppdController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $npsn = $user->npsn;
-        $sekolahContext = null;
+        $kodeLembaga = $user->kode_lembaga;
+        $lembagaContext = null;
 
         if ($user->role === 'superadmin') {
-            if ($request->has('npsn')) {
-                $npsn = $request->npsn;
-                $sekolahContext = Sekolah::where('npsn', $npsn)->firstOrFail();
+            if ($request->has('kode_lembaga')) {
+                $kodeLembaga = $request->kode_lembaga;
+                $lembagaContext = Lembaga::where('kode_lembaga', $kodeLembaga)->firstOrFail();
             } else {
-                return redirect()->route('sekolah.index')->with('error', 'Silakan pilih sekolah terlebih dahulu untuk mengelola SPPD.');
+                return redirect()->route('lembaga.index')->with('error', 'Silakan pilih lembaga terlebih dahulu untuk mengelola SPPD.');
             }
         }
 
         $sppds = Sppd::with('pegawais')
-            ->where('npsn_sekolah', $npsn)
+            ->where('kode_lembaga', $kodeLembaga)
             ->orderBy('id', 'desc')
             ->get();
 
@@ -41,7 +41,7 @@ class SppdController extends Controller
         $currentYear = (int) date('Y');
         $tahunList = range($currentYear, $currentYear - 9);
 
-        return view('sppd.index', compact('sppds', 'sekolahContext', 'tahunList'));
+        return view('sppd.index', compact('sppds', 'lembagaContext', 'tahunList'));
     }
 
     /**
@@ -50,31 +50,29 @@ class SppdController extends Controller
     public function create(Request $request)
     {
         $user = Auth::user();
-        $npsn = $user->npsn;
-        $sekolahContext = null;
+        $kodeLembaga = $user->kode_lembaga;
+        $lembagaContext = null;
 
         if ($user->role === 'superadmin') {
-            if ($request->has('npsn')) {
-                $npsn = $request->npsn;
-                $sekolahContext = Sekolah::where('npsn', $npsn)->firstOrFail();
+            if ($request->has('kode_lembaga')) {
+                $kodeLembaga = $request->kode_lembaga;
+                $lembagaContext = Lembaga::where('kode_lembaga', $kodeLembaga)->firstOrFail();
             } else {
-                return redirect()->route('sekolah.index');
+                return redirect()->route('lembaga.index');
             }
         }
 
-        $pegawais = Pegawai::where('npsn_sekolah', $npsn)->get();
+        $pegawais = Pegawai::where('kode_lembaga', $kodeLembaga)->get();
 
-        // Filter Pejabat (Cari jabatan yang mengandung kata 'Kepala')
-        $pejabats = Pegawai::where('npsn_sekolah', $npsn)
-            ->whereHas('jabatan', function ($query) {
-                $query->where('nama_jabatan', 'LIKE', '%Kepala%');
+        // Filter Pejabat: jabatan mengandung kata 'Kepala' (jabatan utama atau jabatan dalam kepegawaian)
+        $pejabats = Pegawai::where('kode_lembaga', $kodeLembaga)
+            ->where(function ($query) {
+                $query->whereHas('jabatan', function ($jabatanQuery) {
+                    $jabatanQuery->where('nama_jabatan', 'LIKE', '%Kepala%');
+                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%');
             })->get();
 
-        if ($pejabats->isEmpty()) {
-            $pejabats = $pegawais;
-        }
-
-        $sekolah = Sekolah::where('npsn', $npsn)->first();
+        $lembaga = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
 
         // Rentang 10 tahun ke belakang
         $currentYear = (int) date('Y');
@@ -87,22 +85,22 @@ class SppdController extends Controller
         }
 
         // Ambil Dasar Hukum yang berlaku untuk tahun anggaran tersebut
-        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+        $dasarHukumRecord = DasarHukum::where('kode_lembaga', $kodeLembaga)
             ->where('tahun_anggaran', $tahunAnggaran)
             ->first();
 
         $dasarHukumList = [];
         if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
             $dasarHukumList = $dasarHukumRecord->dasar_hukum;
-        } elseif ($tahunAnggaran === $currentYear && $sekolah && !empty($sekolah->dasar_hukum)) {
-            $dasarHukumList = $sekolah->dasar_hukum;
+        } elseif ($tahunAnggaran === $currentYear && $lembaga && !empty($lembaga->dasar_hukum)) {
+            $dasarHukumList = $lembaga->dasar_hukum;
         }
 
         return view('sppd.create', compact(
             'pegawais',
             'pejabats',
-            'sekolah',
-            'sekolahContext',
+            'lembaga',
+            'lembagaContext',
             'tahunAnggaran',
             'tahunList',
             'dasarHukumList'
@@ -156,11 +154,11 @@ class SppdController extends Controller
         // 3. Siapkan Data untuk Disimpan
         $data = $request->except(['pegawai_ids']); // Pisahkan array pegawai dari data utama
 
-        // Handle NPSN for Superadmin
-        if ($user->role === 'superadmin' && $request->has('npsn_sekolah')) {
-            $data['npsn_sekolah'] = $request->npsn_sekolah;
+        // Handle Kode Lembaga for Superadmin
+        if ($user->role === 'superadmin' && $request->has('kode_lembaga')) {
+            $data['kode_lembaga'] = $request->kode_lembaga;
         } else {
-            $data['npsn_sekolah'] = $user->npsn;
+            $data['kode_lembaga'] = $user->kode_lembaga;
         }
 
         $data['lama_hari'] = $lama_hari;
@@ -177,9 +175,9 @@ class SppdController extends Controller
         // 5. Simpan Relasi Many-to-Many (Pivot Table)
         $sppd->pegawais()->attach($request->pegawai_ids);
 
-        // Redirect back with NPSN if superadmin
-        if ($user->role === 'superadmin' && $request->has('npsn_sekolah')) {
-            return redirect()->route('sppd.index', ['npsn' => $request->npsn_sekolah])->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
+        // Redirect back with Kode Lembaga if superadmin
+        if ($user->role === 'superadmin' && $request->has('kode_lembaga')) {
+            return redirect()->route('sppd.index', ['kode_lembaga' => $request->kode_lembaga])->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
         }
 
         return redirect()->route('sppd.index')->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
@@ -195,31 +193,29 @@ class SppdController extends Controller
         $sppdQuery = Sppd::with('pegawais')->where('id', $id);
 
         if ($user->role !== 'superadmin') {
-            $sppdQuery->where('npsn_sekolah', $user->npsn);
+            $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
 
         $sppd = $sppdQuery->firstOrFail();
 
-        // Determine context NPSN from the SPPD record itself
-        $npsn = $sppd->npsn_sekolah;
+        // Determine context Kode Lembaga from the SPPD record itself
+        $kodeLembaga = $sppd->kode_lembaga;
 
-        $sekolahContext = null;
+        $lembagaContext = null;
         if ($user->role === 'superadmin') {
-            $sekolahContext = Sekolah::where('npsn', $npsn)->first();
+            $lembagaContext = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
         }
 
-        $sekolah = Sekolah::where('npsn', $npsn)->first();
+        $lembaga = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
 
-        $pegawais = Pegawai::where('npsn_sekolah', $npsn)->get();
+        $pegawais = Pegawai::where('kode_lembaga', $kodeLembaga)->get();
 
-        $pejabats = Pegawai::where('npsn_sekolah', $npsn)
-            ->whereHas('jabatan', function ($query) {
-                $query->where('nama_jabatan', 'LIKE', '%Kepala%');
+        $pejabats = Pegawai::where('kode_lembaga', $kodeLembaga)
+            ->where(function ($query) {
+                $query->whereHas('jabatan', function ($jabatanQuery) {
+                    $jabatanQuery->where('nama_jabatan', 'LIKE', '%Kepala%');
+                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%');
             })->get();
-
-        if ($pejabats->isEmpty()) {
-            $pejabats = $pegawais;
-        }
 
         // Rentang 10 tahun ke belakang
         $currentYear = (int) date('Y');
@@ -229,23 +225,23 @@ class SppdController extends Controller
         $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;
 
         // Ambil Dasar Hukum untuk tahun anggaran tersebut
-        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+        $dasarHukumRecord = DasarHukum::where('kode_lembaga', $kodeLembaga)
             ->where('tahun_anggaran', $tahunAnggaran)
             ->first();
 
         $dasarHukumList = [];
         if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
             $dasarHukumList = $dasarHukumRecord->dasar_hukum;
-        } elseif ($sekolah && !empty($sekolah->dasar_hukum)) {
-            $dasarHukumList = $sekolah->dasar_hukum;
+        } elseif ($lembaga && !empty($lembaga->dasar_hukum)) {
+            $dasarHukumList = $lembaga->dasar_hukum;
         }
 
         return view('sppd.edit', compact(
             'sppd',
             'pegawais',
             'pejabats',
-            'sekolah',
-            'sekolahContext',
+            'lembaga',
+            'lembagaContext',
             'tahunAnggaran',
             'tahunList',
             'dasarHukumList'
@@ -284,7 +280,7 @@ class SppdController extends Controller
 
         $sppdQuery = Sppd::where('id', $id);
         if ($user->role !== 'superadmin') {
-            $sppdQuery->where('npsn_sekolah', $user->npsn);
+            $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
         $sppd = $sppdQuery->firstOrFail();
 
@@ -307,7 +303,7 @@ class SppdController extends Controller
         $sppd->pegawais()->sync($request->pegawai_ids);
 
         if ($user->role === 'superadmin') {
-            return redirect()->route('sppd.index', ['npsn' => $sppd->npsn_sekolah])->with('success', 'Data SPPD berhasil diperbarui.');
+            return redirect()->route('sppd.index', ['kode_lembaga' => $sppd->kode_lembaga])->with('success', 'Data SPPD berhasil diperbarui.');
         }
 
         return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil diperbarui.');
@@ -322,15 +318,15 @@ class SppdController extends Controller
 
         $sppdQuery = Sppd::where('id', $id);
         if ($user->role !== 'superadmin') {
-            $sppdQuery->where('npsn_sekolah', $user->npsn);
+            $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
         $sppd = $sppdQuery->firstOrFail();
 
-        $npsn = $sppd->npsn_sekolah;
+        $kodeLembaga = $sppd->kode_lembaga;
         $sppd->delete();
 
         if ($user->role === 'superadmin') {
-            return redirect()->route('sppd.index', ['npsn' => $npsn])->with('success', 'Data SPPD berhasil dihapus.');
+            return redirect()->route('sppd.index', ['kode_lembaga' => $kodeLembaga])->with('success', 'Data SPPD berhasil dihapus.');
         }
 
         return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil dihapus.');
@@ -343,16 +339,16 @@ class SppdController extends Controller
     {
         $user = Auth::user();
 
-        $sppdQuery = Sppd::with(['pegawais.jabatan', 'pegawais.golongan'])->where('id', $id);
+        $sppdQuery = Sppd::with(['pegawais.jabatan', 'pegawais.pangkat', 'pegawais.golongan'])->where('id', $id);
 
         if ($user->role !== 'superadmin') {
-            $sppdQuery->where('npsn_sekolah', $user->npsn);
+            $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
 
         $sppd = $sppdQuery->firstOrFail();
-        $npsn = $sppd->npsn_sekolah;
+        $kodeLembaga = $sppd->kode_lembaga;
 
-        $sekolah = Sekolah::where('npsn', $npsn)->first();
+        $lembaga = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
         $pemda = Pemda::first();
 
         // Logic Logo Base64 (Hosting Support)
@@ -367,34 +363,36 @@ class SppdController extends Controller
         }
 
         // Logic Pejabat Penerbit
-        $data_pejabat = Pegawai::with('jabatan')
-            ->where('npsn_sekolah', $npsn)
+        $data_pejabat = Pegawai::with(['jabatan', 'pangkat'])
+            ->where('kode_lembaga', $kodeLembaga)
             ->where('nama_pegawai', $sppd->pejabat_penerbit)
             ->first();
 
-        $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Sekolah') : 'Kepala Sekolah';
+        $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Lembaga') : 'Kepala Lembaga';
+        $pangkat_pejabat = $data_pejabat ? ($data_pejabat->pangkat->nama_pangkat ?? '-') : '-';
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
 
         // Logic Dasar Hukum berdasarkan Tahun Anggaran SPPD
         $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;
-        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+        $dasarHukumRecord = DasarHukum::where('kode_lembaga', $kodeLembaga)
             ->where('tahun_anggaran', $tahunAnggaran)
             ->first();
 
         $defaultDasar = [];
         if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
             $defaultDasar = $dasarHukumRecord->dasar_hukum;
-        } elseif ($sekolah && !empty($sekolah->dasar_hukum)) {
-            $defaultDasar = $sekolah->dasar_hukum;
+        } elseif ($lembaga && !empty($lembaga->dasar_hukum)) {
+            $defaultDasar = $lembaga->dasar_hukum;
         }
 
         Carbon::setLocale('id');
 
         $pdf = Pdf::loadView('sppd.print', compact(
             'sppd',
-            'sekolah',
+            'lembaga',
             'pemda',
             'pejabat',
+            'pangkat_pejabat',
             'nip_pejabat',
             'logo_base64',
             'defaultDasar'

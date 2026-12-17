@@ -58,12 +58,12 @@
             <div class="relative z-10 mt-10">
                 <h2 class="text-3xl font-bold mb-2 tracking-tight">Selamat Datang</h2>
                 <p class="text-indigo-100 text-sm opacity-90 leading-relaxed">
-                    Silakan masuk untuk mengelola Surat Perintah Perjalanan Dinas (SPPD) Sekolah Anda dengan mudah, cepat, dan terintegrasi.
+                    Silakan masuk untuk mengelola Surat Perintah Perjalanan Dinas (SPPD) Lembaga Anda dengan mudah, cepat, dan terintegrasi.
                 </p>
             </div>
 
             <div class="relative z-10 text-[10px] text-indigo-200 mt-6">
-                &copy; {{ date('Y') }} Aplikasi SPPD Sekolah. Developed By Aang Wirawan.
+                &copy; {{ date('Y') }} Aplikasi SPPD Lembaga. Developed By Aang Wirawan.
             </div>
         </div>
 
@@ -71,7 +71,7 @@
 
             <div class="text-center md:text-left mb-8">
                 <h3 class="text-2xl font-bold text-gray-800">Masuk Akun</h3>
-                <p class="text-sm text-gray-500 mt-1">Masukkan email dan password untuk melanjutkan.</p>
+                <p class="text-sm text-gray-500 mt-1">Masukkan email atau kode lembaga dan password untuk melanjutkan.</p>
             </div>
 
             @if (session('success'))
@@ -83,7 +83,7 @@
             </div>
             @endif
 
-            @error('email')
+            @error('login')
             <div class="mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r shadow-sm flex items-center gap-3">
                 <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
@@ -96,7 +96,7 @@
                 @csrf
 
                 <div>
-                    <label for="login" class="block text-sm font-bold text-gray-700 mb-1 ml-1">Email atau NPSN</label>
+                    <label for="login" class="block text-sm font-bold text-gray-700 mb-1 ml-1">Email atau Kode Lembaga</label>
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#4d47e5] transition-colors">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,7 +106,7 @@
 
                         <input type="text" name="login" id="login" value="{{ old('login') }}" required autofocus
                             class="pl-10 w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#4d47e5]/20 focus:border-[#4d47e5] focus:bg-white transition-all placeholder-gray-400 shadow-sm"
-                            placeholder="Email atau NPSN Sekolah">
+                            placeholder="Email atau Kode Lembaga">
                     </div>
                 </div>
 
@@ -153,7 +153,7 @@
                     <a href="{{ route('password.request') }}" class="font-bold text-[#4d47e5] hover:text-[#2861eb] transition-colors">Lupa Password</a>
                 </p>
                 <p class="text-sm text-gray-500">
-                    Belum mendaftarkan sekolah?
+                    Belum mendaftarkan lembaga?
                     <a href="{{ route('register') }}" class="font-bold text-[#4d47e5] hover:text-[#2861eb] transition-colors">Daftar disini</a>
                 </p>
             </div>

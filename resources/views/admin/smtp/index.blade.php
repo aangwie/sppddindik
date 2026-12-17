@@ -39,7 +39,7 @@
             <div>
                 <label class="block text-sm font-bold text-gray-700 mb-2">SMTP Username / Email</label>
                 <input type="text" name="mail_username" value="{{ $smtp->mail_username }}" required
-                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-slate-500" placeholder="admin@sekolah.com">
+                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-slate-500" placeholder="admin@lembaga.com">
             </div>
 
             <div>

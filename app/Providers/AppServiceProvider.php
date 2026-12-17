@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
 
 public function boot(): void
 {
+    Schema::defaultStringLength(191);
+
     // Cek tabel ada atau tidak (mencegah error saat migrate fresh)
     if (Schema::hasTable('smtp_settings')) {
         $mail = SmtpSetting::first();

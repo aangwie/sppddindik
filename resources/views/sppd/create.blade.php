@@ -25,28 +25,28 @@
 
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
 
-        <div class="px-8 py-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <div class="px-4 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-gray-50 flex flex-wrap justify-between items-center gap-2">
             <div>
                 <h2 class="text-lg font-bold text-gray-800">Input Data SPPD Lengkap</h2>
                 <div class="flex items-center gap-2 mt-1">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
                         Tahun Anggaran {{ $tahunAnggaran }}
                     </span>
-                    @if(isset($sekolahContext))
-                        <span class="text-xs text-gray-500 font-medium">| {{ $sekolahContext->nama_sekolah }}</span>
+                    @if(isset($lembagaContext))
+                        <span class="text-xs text-gray-500 font-medium">| {{ $lembagaContext->nama_lembaga }}</span>
                     @endif
                 </div>
             </div>
-            <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+            <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                 class="text-sm text-gray-500 hover:text-blue-600 transition font-medium flex items-center gap-1">
                 &larr; Kembali
             </a>
         </div>
 
-        <form action="{{ route('sppd.store') }}" method="POST" class="p-8 space-y-8">
+        <form action="{{ route('sppd.store') }}" method="POST" class="p-4 sm:p-8 space-y-8">
             @csrf
-            @if(isset($sekolahContext))
-                <input type="hidden" name="npsn_sekolah" value="{{ $sekolahContext->npsn }}">
+            @if(isset($lembagaContext))
+                <input type="hidden" name="kode_lembaga" value="{{ $lembagaContext->kode_lembaga }}">
             @endif
 
             <div>
@@ -62,7 +62,7 @@
                             <input type="number" name="tahun_anggaran" value="{{ old('tahun_anggaran', $tahunAnggaran) }}" required
                                 readonly
                                 class="w-full border-gray-200 bg-gray-100 font-bold text-blue-700 rounded-xl px-4 py-3 border outline-none cursor-not-allowed">
-                            <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                            <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                                 title="Pilih tahun anggaran lain"
                                 class="text-xs font-semibold text-blue-600 hover:underline px-3 py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 transition whitespace-nowrap">
                                 Ubah Tahun
@@ -73,7 +73,7 @@
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
                         <input type="text" name="nomor_surat"
-                            value="{{ old('nomor_surat', $sekolah->kode_surat . "/ ...  /" . $sekolah->kode_lembaga) }}" required
+                            value="{{ old('nomor_surat', $lembaga->kode_surat . "/ ...  /" . $lembaga->kode_lembaga_surat) }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
 
@@ -96,10 +96,9 @@
                             <option value="" disabled selected>-- Pilih Pejabat --</option>
                             @foreach($pejabats as $pejabat)
                                 <option value="{{ $pejabat->nama_pegawai }}" {{ old('pejabat_penerbit') == $pejabat->nama_pegawai ? 'selected' : '' }}>
-                                    {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
+                                    {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }}{{ $pejabat->jabatan_kepegawaian ? ' - ' . $pejabat->jabatan_kepegawaian : '' }})
                                 </option>
                             @endforeach
-                            <option value="an. Kepala Sekolah" {{ old('pejabat_penerbit') == 'an. Kepala Sekolah' ? 'selected' : '' }}>an. Kepala Sekolah</option>
                         </select>
                     </div>
                 </div>
@@ -131,7 +130,7 @@
                             </svg>
                             Dasar Hukum Otomatis (Tahun Anggaran {{ $tahunAnggaran }}):
                         </span>
-                        <a href="{{ route('dasar_hukum.index', ['tahun' => $tahunAnggaran, 'npsn' => $sekolah->npsn]) }}" target="_blank"
+                        <a href="{{ route('dasar_hukum.index', ['tahun' => $tahunAnggaran, 'kode_lembaga' => $lembaga->kode_lembaga]) }}" target="_blank"
                             class="text-xs text-blue-600 hover:text-blue-800 hover:underline font-semibold flex items-center gap-1">
                             <span>Kelola Dasar Hukum</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -163,7 +162,7 @@
                         <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat (Spesifik/Surat Undangan)</label>
                         <textarea name="dasar_surat" rows="2" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="Contoh: Undangan Dinas Pendidikan Nomor... atau DPA Sekolah">{{ old('dasar_surat') }}</textarea>
+                            placeholder="Contoh: Undangan Dinas Pendidikan Nomor... atau DPA Lembaga">{{ old('dasar_surat') }}</textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Maksud / Tujuan Perjalanan</label>
@@ -180,7 +179,7 @@
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Asal Keberangkatan</label>
                         <input type="text" name="asal_keberangkatan"
-                            value="{{ old('asal_keberangkatan', $sekolah->nama_sekolah ?? 'Sekolah') }}" required
+                            value="{{ old('asal_keberangkatan', $lembaga->nama_lembaga ?? 'Lembaga') }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
@@ -244,7 +243,7 @@
             </div>
 
             <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
-                <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                     class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
                 <button type="submit"
                     class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:-translate-y-0.5">
@@ -254,7 +253,6 @@
         </form>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(document).ready(function () {

@@ -12,7 +12,7 @@ class SmtpSeeder extends Seeder
         SmtpSetting::create([
             'mail_host' => 'smtp.gmail.com', // Contoh default
             'mail_port' => '587',
-            'mail_username' => 'email@sekolah.com',
+            'mail_username' => 'admin@lembaga.com',
             'mail_password' => 'password123',
             'mail_encryption' => 'tls',
             'mail_from_address' => 'noreply@sppd.com',

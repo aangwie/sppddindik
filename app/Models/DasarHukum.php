@@ -12,7 +12,7 @@ class DasarHukum extends Model
     protected $guarded = ['id'];
 
     protected $fillable = [
-        'npsn',
+        'kode_lembaga',
         'tahun_anggaran',
         'dasar_hukum',
     ];
@@ -22,8 +22,8 @@ class DasarHukum extends Model
         'tahun_anggaran' => 'integer',
     ];
 
-    public function sekolah()
+    public function lembaga()
     {
-        return $this->belongsTo(Sekolah::class, 'npsn', 'npsn');
+        return $this->belongsTo(Lembaga::class, 'kode_lembaga', 'kode_lembaga');
     }
 }

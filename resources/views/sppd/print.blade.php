@@ -43,7 +43,7 @@
             text-align: center;
         }
 
-        .kop-sekolah {
+        .kop-lembaga {
             font-size: 16pt;
             font-weight: bold;
             text-transform: uppercase;
@@ -179,8 +179,8 @@
                 </td>
                 <td align="center">
                     <div class="kop-pemda">{{ $pemda->nama_pemda }}</div>
-                    <div class="kop-sekolah">{{ $sekolah->nama_sekolah }}</div>
-                    <div class="kop-alamat">{{ $sekolah->alamat_sekolah }}</div>
+                    <div class="kop-lembaga">{{ $lembaga->nama_lembaga }}</div>
+                    <div class="kop-alamat">{{ $lembaga->alamat_lembaga }}</div>
                 </td>
             </tr>
         </table>
@@ -195,7 +195,7 @@
                 <td>
                     <table class="tabel-noborder">
                         @php
-                            $defaultDasar = $defaultDasar ?? ($sekolah->dasar_hukum ?? []);
+                            $defaultDasar = $defaultDasar ?? ($lembaga->dasar_hukum ?? []);
                         @endphp
 
                         @foreach($defaultDasar as $index => $dasar)
@@ -240,7 +240,7 @@
                                         <tr>
                                             <td>Pangkat/Golongan</td>
                                             <td>:</td>
-                                            <td>{{ $pgw->golongan->nama_golongan ?? '-' }}</td>
+                                            <td>{{ $pgw->pangkat->nama_pangkat ?? '-' }} / {{ $pgw->golongan->nama_golongan ?? '-' }}</td>
                                         </tr>
                                         <tr>
                                             <td>Jabatan</td>
@@ -277,8 +277,12 @@
                 Pada Tanggal: {{ \Carbon\Carbon::parse($sppd->tanggal_surat)->translatedFormat('d F Y') }}<br>
                 <br>
                 {{ $pejabat }}
+                @if($lembaga->lokasi_lembaga)
+                    <br>{{ $lembaga->lokasi_lembaga }}
+                @endif
                 <br><br><br><br>
                 <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                {{ $pangkat_pejabat }}<br>
                 NIP. {{ $nip_pejabat }}
             </div>
             <div style="clear: both;"></div>
@@ -299,8 +303,8 @@
                     </td>
                     <td align="center">
                         <div class="kop-pemda">{{ $pemda->nama_pemda }}</div>
-                        <div class="kop-sekolah">{{ $sekolah->nama_sekolah }}</div>
-                        <div class="kop-alamat">{{ $sekolah->alamat_sekolah }}</div>
+                        <div class="kop-lembaga">{{ $lembaga->nama_lembaga }}</div>
+                        <div class="kop-alamat">{{ $lembaga->alamat_lembaga }}</div>
                     </td>
                 </tr>
             </table>
@@ -346,7 +350,7 @@
                         c. Tingkat Biaya Perjalanan Dinas
                     </td>
                     <td>
-                        a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                        a. {{ $pgw->pangkat->nama_pangkat ?? '-' }} / {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
                         b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
                         c. -
                     </td>
@@ -409,7 +413,7 @@
                     </td>
                     <td>
                         <br>
-                        a. {{ $sekolah->nama_sekolah }}<br>
+                        a. {{ $lembaga->nama_lembaga }}<br>
                         b. {{ $sppd->kode_rekening ?? '-' }}
                     </td>
                 </tr>
@@ -434,10 +438,16 @@
                         </tr>
                     </table>
                     <br>
-                    <p>{{ $pejabat }}<br/>{{ $sekolah->nama_sekolah }}</p>
+                    <p>{{ $pejabat }}
+                        @if($lembaga->lokasi_lembaga)
+                            <br/>{{ $lembaga->lokasi_lembaga }}
+                        @endif
+                        <br/><!--{{ $lembaga->nama_lembaga }}-->
+                    </p>
                     <br><br><br><br>
-                    <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong>
-                    </br> NIP. {{ $nip_pejabat }}
+                    <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                    {{ $pangkat_pejabat }}<br>
+                    NIP. {{ $nip_pejabat }}
                 </div>
                 <div style="clear: both;"></div>
             </div>
@@ -465,11 +475,14 @@
                                 <td style="vertical-align: top; text-align: left;">{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
                             </tr>
                             <tr>
-                                <td style="vertical-align: top;">{{ $pejabat }} <br><br><br><strong
+                                <td colspan="3" style="vertical-align: top; text-align: left;">{{ $pejabat }}
+                                    @if($lembaga->lokasi_lembaga)
+                                        <br>{{ $lembaga->lokasi_lembaga }}
+                                    @endif
+                                    <br><br><br><strong
                                         class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                                    {{ $pangkat_pejabat }}<br>
                                     NIP. {{ $nip_pejabat }}</td>
-                                <td style="vertical-align: top;">:</td>
-                                <td style="vertical-align: top; text-align: left;"></td>
                             </tr>
                         </table>
                     </td>
@@ -507,7 +520,7 @@
                             <tr>
                                 <td>Ke</td>
                                 <td>:</td>
-                                <td>{{ $sekolah->nama_sekolah }}</td>
+                                <td>{{ $lembaga->nama_lembaga }}</td>
                             </tr>
                             <tr>
                                 <td>Pada Tanggal</td>
@@ -625,7 +638,7 @@
                                 <td>V.</td>
                                 <td>Tiba di</td>
                                 <td>:</td>
-                                <td>{{ $sekolah->nama_sekolah }}</td>
+                                <td>{{ $lembaga->nama_lembaga }}</td>
                             </tr>
                             <tr>
                                 <td></td>
@@ -635,14 +648,19 @@
                             </tr>
                             <tr>
                                 <td></td>
-                                <td>{{ $pejabat }}</td>
+                                <td>{{ $pejabat }}
+                                    @if($lembaga->lokasi_lembaga)
+                                        <br>{{ $lembaga->lokasi_lembaga }}
+                                    @endif
+                                </td>
                                 <td></td>
                                 <td><br><br><br><br></td>
                             </tr>
                             <tr>
                                 <td colspan="4" style="padding-left: 15px;"><strong
-                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP.
-                                    {{ $nip_pejabat }}
+                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                                    {{ $pangkat_pejabat }}<br>
+                                    NIP. {{ $nip_pejabat }}
                                 </td>
                             </tr>
                         </table>
@@ -670,17 +688,21 @@
                         <strong>VI. PERHATIAN</strong><br>
                         Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang
                         mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan
-                        peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaan.
+                        peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaannya. (angka 8 lampiran Surat Menteri Keuangan Tanggal 30-4-1974. Nomor:B.296/I/4/74)
                     </td>
                 </tr>
             </table>
 
             <div class="ttd-wrapper">
                 <div class="ttd-box">
-                    {{$pejabat}}
-                    <br><br><br><br>
+                    {{ $pejabat }}
+                    @if($lembaga->lokasi_lembaga)
+                        <br>{{ $lembaga->lokasi_lembaga }}
+                    @endif
+                    <br><br><br>
                     <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
-                    {{ $nip_pejabat }}
+                    {{ $pangkat_pejabat }}<br>
+                    NIP. {{ $nip_pejabat }}
                 </div>
                 <div style="clear: both;"></div>
             </div>

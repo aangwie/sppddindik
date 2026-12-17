@@ -29,9 +29,8 @@ class Sppd extends Model
         return $this->belongsToMany(Pegawai::class, 'sppd_pegawai', 'sppd_id', 'pegawai_id');
     }
 
-    // Relasi ke Sekolah (Optional, untuk filter)
-    public function sekolah()
+    public function lembaga()
     {
-        return $this->belongsTo(Sekolah::class, 'npsn', 'npsn_sekolah'); // npsn di sekolah, npsn_sekolah di sppd
+        return $this->belongsTo(Lembaga::class, 'kode_lembaga', 'kode_lembaga');
     }
 }

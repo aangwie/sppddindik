@@ -14,12 +14,20 @@ class Pegawai extends Model
      * Sangat penting agar fungsi Create dan Update di Controller berjalan.
      */
     protected $fillable = [
-        'npsn_sekolah',    // Untuk mengaitkan pegawai dengan sekolah tertentu
+        'kode_lembaga',    // Untuk mengaitkan pegawai dengan lembaga tertentu
         'nama_pegawai',
         'nip',
         'jabatan_id',
+        'jabatan_kepegawaian',
+        'pangkat_id',
         'golongan_id',
     ];
+
+    // Relasi ke Pangkat
+    public function pangkat()
+    {
+        return $this->belongsTo(Pangkat::class, 'pangkat_id');
+    }
 
     // Relasi ke Golongan
     public function golongan()

@@ -22,7 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role', // Tambahkan ini
-        'npsn', // Tambahkan ini
+        'kode_lembaga', // Tambahkan ini
     ];
 
     /**
@@ -48,8 +48,8 @@ class User extends Authenticatable
         ];
     }
 
-    public function sekolah()
+    public function lembaga()
     {
-        return $this->belongsTo(Sekolah::class, 'npsn', 'npsn');
+        return $this->belongsTo(Lembaga::class, 'kode_lembaga', 'kode_lembaga');
     }
 }

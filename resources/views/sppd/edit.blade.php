@@ -33,19 +33,19 @@
 
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
 
-        <div class="px-8 py-6 border-b border-gray-100 bg-orange-50 flex justify-between items-center">
+        <div class="px-4 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-orange-50 flex flex-wrap justify-between items-center gap-2">
             <div>
                 <h2 class="text-lg font-bold text-orange-800">Edit Data SPPD Lengkap</h2>
                 <div class="flex items-center gap-2 mt-1">
                     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-orange-100 text-orange-800 border border-orange-200">
                         Tahun Anggaran {{ $tahunAnggaran }}
                     </span>
-                    @if(isset($sekolahContext))
-                        <span class="text-xs text-gray-500 font-medium">| {{ $sekolahContext->nama_sekolah }}</span>
+                    @if(isset($lembagaContext))
+                        <span class="text-xs text-gray-500 font-medium">| {{ $lembagaContext->nama_lembaga }}</span>
                     @endif
                 </div>
             </div>
-            <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+            <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                 class="text-sm text-gray-500 hover:text-orange-600 transition font-medium">
                 &larr; Batal
             </a>
@@ -53,7 +53,7 @@
 
         {{-- Validation Errors --}}
         @if (isset($errors) && $errors->any())
-            <div class="mx-8 mt-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">
+            <div class="mx-4 sm:mx-8 mt-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">
                 <div class="font-bold mb-2">Terjadi kesalahan:</div>
                 <ul class="list-disc list-inside text-sm">
                     @foreach ($errors->all() as $error)
@@ -63,7 +63,7 @@
             </div>
         @endif
 
-        <form action="{{ route('sppd.update', $sppd->id) }}" method="POST" class="p-8 space-y-8">
+        <form action="{{ route('sppd.update', $sppd->id) }}" method="POST" class="p-4 sm:p-8 space-y-8">
             @csrf
             @method('PUT')
 
@@ -112,13 +112,12 @@
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
                             @foreach($pejabats as $pejabat)
                                 <option value="{{ $pejabat->nama_pegawai }}" {{ old('pejabat_penerbit', $sppd->pejabat_penerbit) == $pejabat->nama_pegawai ? 'selected' : '' }}>
-                                    {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
+                                    {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }}{{ $pejabat->jabatan_kepegawaian ? ' - ' . $pejabat->jabatan_kepegawaian : '' }})
                                 </option>
                             @endforeach
                             @if($pejabats->where('nama_pegawai', $sppd->pejabat_penerbit)->isEmpty())
                                 <option value="{{ $sppd->pejabat_penerbit }}" selected>{{ $sppd->pejabat_penerbit }}</option>
                             @endif
-                            <option value="an. Kepala Sekolah" {{ old('pejabat_penerbit', $sppd->pejabat_penerbit) == 'an. Kepala Sekolah' ? 'selected' : '' }}>an. Kepala Sekolah</option>
                         </select>
                     </div>
                 </div>
@@ -150,7 +149,7 @@
                             </svg>
                             Dasar Hukum Otomatis (Tahun Anggaran {{ $tahunAnggaran }}):
                         </span>
-                        <a href="{{ route('dasar_hukum.index', ['tahun' => $tahunAnggaran, 'npsn' => $sekolah->npsn ?? $sppd->npsn_sekolah]) }}" target="_blank"
+                        <a href="{{ route('dasar_hukum.index', ['tahun' => $tahunAnggaran, 'kode_lembaga' => $lembaga->kode_lembaga ?? $sppd->kode_lembaga]) }}" target="_blank"
                             class="text-xs text-orange-600 hover:text-orange-800 hover:underline font-semibold flex items-center gap-1">
                             <span>Kelola Dasar Hukum</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -266,7 +265,7 @@
             </div>
 
             <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
-                <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                     class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
                 <button type="submit"
                     class="px-8 py-3 bg-orange-600 text-white font-bold rounded-xl shadow-lg hover:bg-orange-700 transition transform hover:-translate-y-1">
@@ -276,7 +275,6 @@
         </form>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(document).ready(function () {

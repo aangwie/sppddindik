@@ -16,34 +16,34 @@
                 Halo, {{ Str::before(Auth::user()->name, ' ') }}! 👋
             </h3>
             
-            @if(Auth::user()->role == 'admin_sekolah' && Auth::user()->sekolah)
+            @if(Auth::user()->role == 'admin_lembaga' && Auth::user()->lembaga)
                 <div class="max-w-2xl mt-3">
                     <p class="text-blue-100 text-lg leading-relaxed">
                         Selamat datang di Panel Administrasi SPPD. Anda sedang mengelola data untuk instansi:
                     </p>
                     <div class="mt-2 inline-block bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-4 py-2">
-                        <p class="font-bold text-white text-lg">{{ Auth::user()->sekolah->nama_sekolah }}</p>
+                        <p class="font-bold text-white text-lg">{{ Auth::user()->lembaga->nama_lembaga }}</p>
                         <p class="text-xs text-blue-200 mt-1 flex items-center">
                             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            {{ Str::limit(Auth::user()->sekolah->alamat_sekolah, 80) }}
+                            {{ Str::limit(Auth::user()->lembaga->alamat_lembaga, 80) }}
                         </p>
                     </div>
                 </div>
             @else
                 <p class="text-blue-100 max-w-xl text-lg mt-2">
-                    Selamat datang di Panel Superadmin. Anda memiliki kontrol penuh atas Master Data, Data Sekolah, dan Pengguna Sistem.
+                    Selamat datang di Panel Superadmin. Anda memiliki kontrol penuh atas Master Data, Data Lembaga, dan Pengguna Sistem.
                 </p>
             @endif
 
             <div class="mt-8 flex gap-3">
-                @if(Auth::user()->role == 'admin_sekolah')
+                @if(Auth::user()->role == 'admin_lembaga')
                     <a href="{{ route('sppd.create') }}" class="px-5 py-2.5 bg-white text-blue-700 font-bold rounded-lg shadow-lg hover:bg-gray-50 hover:scale-105 transition transform text-sm flex items-center">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Buat Surat Baru
                     </a>
                 @else
-                    <a href="{{ route('sekolah.index') }}" class="px-5 py-2.5 bg-white text-blue-700 font-bold rounded-lg shadow-lg hover:bg-gray-50 transition text-sm">
-                        Kelola Sekolah
+                    <a href="{{ route('lembaga.index') }}" class="px-5 py-2.5 bg-white text-blue-700 font-bold rounded-lg shadow-lg hover:bg-gray-50 transition text-sm">
+                        Kelola Lembaga
                     </a>
                 @endif
             </div>
@@ -56,7 +56,7 @@
             <div class="relative z-10 flex justify-between items-start">
                 <div>
                     <h4 class="text-blue-100 text-xs font-bold uppercase tracking-wider">
-                        {{ Auth::user()->role == 'superadmin' ? 'Total Sekolah' : 'Total Surat' }}
+                        {{ Auth::user()->role == 'superadmin' ? 'Total Lembaga' : 'Total Surat' }}
                     </h4>
                     <span class="text-3xl font-extrabold mt-2 block">{{ $jumlah_surat }}</span>
                 </div>

@@ -2,6 +2,8 @@
 <html lang="id">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Pegawai - SPPD</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,11 +17,11 @@
 <body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
 
     <div class="bg-white rounded-xl shadow-lg w-full max-w-lg overflow-hidden">
-        <div class="bg-gradient-to-r from-yellow-500 to-orange-500 px-6 py-4 border-b border-yellow-600">
+        <div class="bg-gradient-to-r from-yellow-500 to-orange-500 px-5 sm:px-6 py-4 border-b border-yellow-600">
             <h2 class="text-white font-bold text-lg">Edit Data Pegawai</h2>
         </div>
 
-        <form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" class="p-6 md:p-8 space-y-5">
+        <form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" class="p-5 sm:p-6 md:p-8 space-y-5">
             @csrf
             @method('PUT')
 
@@ -43,9 +45,9 @@
                         <option value="" disabled>-- Pilih Jabatan --</option>
 
                         @foreach($jabatans as $jabatan)
-                        <option value="{{ $jabatan->id }}" {{ $pegawai->jabatan_id == $jabatan->id ? 'selected' : '' }}>
-                            {{ $jabatan->nama_jabatan }}
-                        </option>
+                            <option value="{{ $jabatan->id }}" {{ $pegawai->jabatan_id == $jabatan->id ? 'selected' : '' }}>
+                                {{ $jabatan->nama_jabatan }}
+                            </option>
                         @endforeach
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -57,16 +59,16 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Pangkat & Golongan</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Pangkat</label>
                 <div class="relative">
-                    <select name="golongan_id" required
+                    <select name="pangkat_id" required
                         class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500 px-4 py-2 border appearance-none bg-white">
-                        <option value="" disabled>-- Pilih Golongan --</option>
+                        <option value="" disabled>-- Pilih Pangkat --</option>
 
-                        @foreach($golongans as $golongan)
-                        <option value="{{ $golongan->id }}" {{ $pegawai->golongan_id == $golongan->id ? 'selected' : '' }}>
-                            {{ $golongan->nama_golongan }}
-                        </option>
+                        @foreach($pangkats as $pangkat)
+                            <option value="{{ $pangkat->id }}" {{ old('pangkat_id', $pegawai->pangkat_id) == $pangkat->id ? 'selected' : '' }}>
+                                {{ $pangkat->nama_pangkat }}
+                            </option>
                         @endforeach
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -77,9 +79,38 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end pt-4 space-x-3">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Golongan</label>
+                <div class="relative">
+                    <select name="golongan_id" required
+                        class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500 px-4 py-2 border appearance-none bg-white">
+                        <option value="" disabled>-- Pilih Golongan --</option>
+
+                        @foreach($golongans as $golongan)
+                            <option value="{{ $golongan->id }}" {{ old('golongan_id', $pegawai->golongan_id) == $golongan->id ? 'selected' : '' }}>
+                                {{ $golongan->nama_golongan }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan dalam Kepegawaian</label>
+                <input type="text" name="jabatan_kepegawaian" value="{{ old('jabatan_kepegawaian', $pegawai->jabatan_kepegawaian) }}"
+                    placeholder="Contoh: Sekretaris, Kepala Bidang PAUD, Kepala Bidang SD"
+                    class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500 px-4 py-2 border">
+                <p class="text-xs text-gray-400 mt-1">Dapat diisi manual oleh admin, misalnya: Sekretaris, Kepala Bidang PAUD, Kepala Bidang SD, Kepala Bidang SMP, Kepala Bidang PTK.</p>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end pt-4 gap-3">
                 <a href="{{ route('pegawai.index') }}" class="text-gray-500 hover:text-gray-700 font-medium text-sm">Batal</a>
-                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition">
+                <button type="submit" class="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition">
                     Simpan Perubahan
                 </button>
             </div>

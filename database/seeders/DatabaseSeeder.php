@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'wirawan.aang5@gmail.com',
             'password' => Hash::make('A4n6w!r4w4n'), // Password default
             'role' => 'superadmin',
-            'npsn' => null, // Superadmin tidak terikat sekolah
+            'kode_lembaga' => null, // Superadmin tidak terikat lembaga
         ]);
     }
 }

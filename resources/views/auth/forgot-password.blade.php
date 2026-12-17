@@ -23,7 +23,7 @@
             @csrf
             <div class="mb-5">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                <input type="email" name="email" required class="w-full border-gray-300 rounded-lg px-4 py-3 border focus:ring-blue-500" placeholder="admin@sekolah.sch.id">
+                <input type="email" name="email" required class="w-full border-gray-300 rounded-lg px-4 py-3 border focus:ring-blue-500" placeholder="admin@lembaga.go.id">
                 @error('email') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
             </div>
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition shadow">

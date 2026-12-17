@@ -4,18 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Sekolah extends Model
+class Lembaga extends Model
 {
     protected $guarded = ['id'];
 
     protected $fillable = [
-        'npsn',
-        'nama_sekolah',
-        'alamat_sekolah',
-        'email_sekolah',
-        'kode_surat',   // Baru
-        'kode_lembaga', // Baru
-        'dasar_hukum',  // Dasar hukum sekolah
+        'kode_lembaga',
+        'nama_lembaga',
+        'lokasi_lembaga',
+        'alamat_lembaga',
+        'email_lembaga',
+        'kode_surat',
+        'kode_lembaga_surat',
+        'dasar_hukum',
     ];
 
     protected $casts = [
@@ -24,7 +25,7 @@ class Sekolah extends Model
 
     public function dasarHukums()
     {
-        return $this->hasMany(DasarHukum::class, 'npsn', 'npsn');
+        return $this->hasMany(DasarHukum::class, 'kode_lembaga', 'kode_lembaga');
     }
 
     public function getDasarHukumByTahun($tahun)

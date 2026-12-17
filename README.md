@@ -1,8 +1,8 @@
-# 🚀 Aplikasi SPPD Sekolah (Sistem Perintah Perjalanan Dinas)
+# 🚀 Aplikasi SPPD Lembaga (Sistem Perintah Perjalanan Dinas)
 
-Aplikasi berbasis web untuk memanajemen penerbitan Surat Perintah Perjalanan Dinas (SPPD), Surat Tugas (SPT), dan Laporan Perjalanan Dinas secara otomatis dan terintegrasi untuk instansi sekolah.
+Aplikasi berbasis web untuk memanajemen penerbitan Surat Perintah Perjalanan Dinas (SPPD), Surat Tugas (SPT), dan Laporan Perjalanan Dinas secara otomatis dan terintegrasi untuk instansi/lembaga.
 
-Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Sekolah) dan dilengkapi fitur cetak PDF sesuai standar format dinas.
+Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Lembaga) dan dilengkapi fitur cetak PDF sesuai standar format dinas.
 
 ![Status](https://img.shields.io/badge/Status-Production_Ready-green)
 ![Framework](https://img.shields.io/badge/Laravel-11%2F12-red)
@@ -11,15 +11,15 @@ Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Sekolah) dan dilengkap
 ## ✨ Fitur Unggulan
 
 ### 🔐 Hak Akses & Keamanan
-* **Superadmin:** Mengelola Master Data (Jabatan, Golongan), Data Sekolah, Pengaturan SMTP, dan Update Aplikasi.
-* **Admin Sekolah:** Mengelola Data Pegawai, Membuat SPPD, dan Cetak Laporan khusus sekolahnya sendiri.
+* **Superadmin:** Mengelola Master Data (Jabatan, Golongan), Data Lembaga, Pengaturan SMTP, dan Update Aplikasi.
+* **Admin Lembaga:** Mengelola Data Pegawai, Membuat SPPD, dan Cetak Laporan khusus lembagnya sendiri.
 * **Fitur Lupa Password:** Reset password via Email (SMTP Dinamis).
 * **Enkripsi:** Password terenkripsi menggunakan Bcrypt.
 
 ### 🏢 Manajemen Data
 * **Master Data:** Jabatan, Pangkat/Golongan (Terpusat).
 * **Data Pegawai:** Lengkap dengan NIP, Jabatan, dan Golongan.
-* **Profil Pemda & Sekolah:** Logo Pemda, Kop Surat, dan Kode Lembaga yang dapat disesuaikan.
+* **Profil Pemda & Lembaga:** Logo Pemda, Kop Surat, dan Kode Lembaga yang dapat disesuaikan.
 
 ### 📄 Persuratan (SPPD)
 * **Penomoran Otomatis:** Format nomor surat dinamis sesuai kode lembaga.
@@ -28,7 +28,7 @@ Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Sekolah) dan dilengkap
     2.  Halaman Pengesahan (Belakang).
     3.  Surat Perintah Tugas (SPT).
     4.  Laporan Perjalanan Dinas.
-* **Tanda Tangan Dinamis:** Menyesuaikan pejabat penandatangan (Kepala Sekolah/Plt/An.).
+* **Tanda Tangan Dinamis:** Menyesuaikan pejabat penandatangan (Kepala Lembaga/Plt/An.).
 
 ### ⚙️ Utilitas Sistem
 * **One-Click Updater:** Update aplikasi langsung dari repository GitHub tanpa terminal (OTA Update).
@@ -121,8 +121,8 @@ Jika menggunakan DatabaseSeeder bawaan, berikut adalah akun default untuk login:
 1. Superadmin
 - **Email:**  `superadmin@sppd.com` (atau sesuai seeder Anda)
 - **Password:** `password`
-2. Admin Sekolah
-- **Email:** `admin@sekolah.com`
+2. Admin Lembaga
+- **Email:** `admin@lembaga.com`
 - **Password:** `password`
 ---
 ### Developed with ❤️ using Laravel

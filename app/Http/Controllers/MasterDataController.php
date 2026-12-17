@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Golongan;
 use App\Models\Jabatan;
+use App\Models\Pangkat;
 use Illuminate\Http\Request;
 
 class MasterDataController extends Controller
@@ -13,7 +14,8 @@ class MasterDataController extends Controller
     {
         $golongans = Golongan::all();
         $jabatans = Jabatan::all();
-        return view('admin.master.index', compact('golongans', 'jabatans'));
+        $pangkats = Pangkat::all();
+        return view('admin.master.index', compact('golongans', 'jabatans', 'pangkats'));
     }
 
     // ==========================================
@@ -44,6 +46,36 @@ class MasterDataController extends Controller
     {
         Jabatan::destroy($id);
         return redirect()->route('master.index')->with('success', 'Jabatan berhasil dihapus.');
+    }
+
+    // ==========================================
+    // LOGIKA PANGKAT
+    // ==========================================
+    public function storePangkat(Request $request)
+    {
+        $request->validate(['nama_pangkat' => 'required|string|max:255']);
+        Pangkat::create($request->all());
+        return redirect()->route('master.index')->with('success', 'Pangkat berhasil ditambahkan.');
+    }
+
+    public function editPangkat($id)
+    {
+        $pangkat = Pangkat::findOrFail($id);
+        return view('admin.master.edit_pangkat', compact('pangkat'));
+    }
+
+    public function updatePangkat(Request $request, $id)
+    {
+        $request->validate(['nama_pangkat' => 'required|string|max:255']);
+        $pangkat = Pangkat::findOrFail($id);
+        $pangkat->update($request->all());
+        return redirect()->route('master.index')->with('success', 'Pangkat berhasil diperbarui.');
+    }
+
+    public function destroyPangkat($id)
+    {
+        Pangkat::destroy($id);
+        return redirect()->route('master.index')->with('success', 'Pangkat berhasil dihapus.');
     }
 
     // ==========================================

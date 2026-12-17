@@ -15,7 +15,7 @@
         </p>
         <p>Jika Anda tidak merasa melakukan permintaan ini, silakan abaikan email ini.</p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-        <p style="font-size: 12px; color: #718096; text-align: center;">&copy; {{ date('Y') }} Aplikasi SPPD Sekolah.</p>
+        <p style="font-size: 12px; color: #718096; text-align: center;">&copy; {{ date('Y') }} Aplikasi SPPD Lembaga.</p>
     </div>
 </body>
 </html>

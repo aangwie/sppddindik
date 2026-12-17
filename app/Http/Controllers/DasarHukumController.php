@@ -2,135 +2,114 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Sekolah;
+use App\Models\Lembaga;
 use App\Models\DasarHukum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DasarHukumController extends Controller
 {
-    /**
-     * Display form based on user role and selected year.
-     */
     public function index(Request $request)
     {
         $user = Auth::user();
-        $sekolah = null;
-        $selectedNpsn = null;
-        $sekolahs = [];
+        $lembaga = null;
+        $selectedKodeLembaga = null;
+        $lembagas = [];
 
-        // Rentang 10 tahun ke belakang dari tahun sekarang
         $currentYear = (int) date('Y');
         $tahunList = range($currentYear, $currentYear - 9);
 
-        // Ambil tahun yang dipilih (dari query param, session, atau default tahun sekarang)
         $selectedTahun = (int) ($request->get('tahun') ?? session('selected_tahun_anggaran', $currentYear));
         if (!in_array($selectedTahun, $tahunList)) {
             $selectedTahun = $currentYear;
         }
         session(['selected_tahun_anggaran' => $selectedTahun]);
 
-        if ($user->role == 'admin_sekolah') {
-            // Admin sekolah: langsung load sekolahnya
-            $sekolah = Sekolah::where('npsn', $user->npsn)->first();
-            $selectedNpsn = $user->npsn;
+        if ($user->role == 'admin_lembaga') {
+            $lembaga = Lembaga::where('kode_lembaga', $user->kode_lembaga)->first();
+            $selectedKodeLembaga = $user->kode_lembaga;
         } else {
-            // Superadmin: load semua sekolah untuk dropdown
-            $sekolahs = Sekolah::orderBy('nama_sekolah')->get();
+            $lembagas = Lembaga::orderBy('nama_lembaga')->get();
 
-            // Jika ada NPSN yang dipilih (via query atau session)
-            $selectedNpsn = $request->get('npsn') ?? session('selected_npsn');
-            if ($selectedNpsn) {
-                $sekolah = Sekolah::where('npsn', $selectedNpsn)->first();
+            $selectedKodeLembaga = $request->get('kode_lembaga') ?? session('selected_kode_lembaga');
+            if ($selectedKodeLembaga) {
+                $lembaga = Lembaga::where('kode_lembaga', $selectedKodeLembaga)->first();
             }
         }
 
-        // Ambil dasar hukum untuk sekolah dan tahun anggaran terpilih
         $dasarHukumList = [];
-        if ($sekolah) {
-            $record = DasarHukum::where('npsn', $sekolah->npsn)
+        if ($lembaga) {
+            $record = DasarHukum::where('kode_lembaga', $lembaga->kode_lembaga)
                 ->where('tahun_anggaran', $selectedTahun)
                 ->first();
 
             if ($record && !empty($record->dasar_hukum)) {
                 $dasarHukumList = $record->dasar_hukum;
-            } elseif ($selectedTahun === $currentYear && !empty($sekolah->dasar_hukum)) {
-                // Fallback ke data sekolah untuk tahun berjalan jika belum ada di tabel dasar_hukums
-                $dasarHukumList = $sekolah->dasar_hukum;
+            } elseif ($selectedTahun === $currentYear && !empty($lembaga->dasar_hukum)) {
+                $dasarHukumList = $lembaga->dasar_hukum;
             }
         }
 
         return view('admin.dasar_hukum.index', compact(
-            'sekolah',
-            'sekolahs',
-            'selectedNpsn',
+            'lembaga',
+            'lembagas',
+            'selectedKodeLembaga',
             'selectedTahun',
             'tahunList',
             'dasarHukumList'
         ));
     }
 
-    /**
-     * Load sekolah data and year (for superadmin form submission).
-     */
-    public function getSekolah(Request $request)
+    public function getLembaga(Request $request)
     {
         $request->validate([
-            'npsn' => 'required|string',
+            'kode_lembaga' => 'required|string',
             'tahun' => 'nullable|integer',
         ]);
 
-        $sekolah = Sekolah::where('npsn', $request->npsn)->first();
+        $lembaga = Lembaga::where('kode_lembaga', $request->kode_lembaga)->first();
 
-        if (!$sekolah) {
+        if (!$lembaga) {
             return redirect()->route('dasar_hukum.index')
-                ->with('error', 'Sekolah dengan NPSN "' . $request->npsn . '" tidak ditemukan.');
+                ->with('error', 'Lembaga dengan Kode Lembaga "' . $request->kode_lembaga . '" tidak ditemukan.');
         }
 
-        // Store in session
-        session(['selected_npsn' => $request->npsn]);
+        session(['selected_kode_lembaga' => $request->kode_lembaga]);
         if ($request->filled('tahun')) {
             session(['selected_tahun_anggaran' => (int) $request->tahun]);
         }
 
         return redirect()->route('dasar_hukum.index', [
-            'npsn' => $request->npsn,
+            'kode_lembaga' => $request->kode_lembaga,
             'tahun' => $request->get('tahun', session('selected_tahun_anggaran', date('Y'))),
         ]);
     }
 
-    /**
-     * Update dasar hukum sekolah untuk tahun anggaran tertentu.
-     */
     public function update(Request $request)
     {
         $user = Auth::user();
 
         $request->validate([
-            'npsn' => 'required|string|exists:sekolahs,npsn',
+            'kode_lembaga' => 'required|string|exists:lembagas,kode_lembaga',
             'tahun_anggaran' => 'required|integer',
             'dasar_hukum' => 'nullable|array',
             'dasar_hukum.*' => 'nullable|string',
         ]);
 
-        // Validate access: admin sekolah can only edit their own school
-        if ($user->role == 'admin_sekolah' && $user->npsn != $request->npsn) {
-            abort(403, 'Anda tidak memiliki akses untuk mengedit dasar hukum sekolah ini.');
+        if ($user->role == 'admin_lembaga' && $user->kode_lembaga != $request->kode_lembaga) {
+            abort(403, 'Anda tidak memiliki akses untuk mengedit dasar hukum lembaga ini.');
         }
 
-        $sekolah = Sekolah::where('npsn', $request->npsn)->firstOrFail();
+        $lembaga = Lembaga::where('kode_lembaga', $request->kode_lembaga)->firstOrFail();
 
-        // Filter null/empty values from dasar_hukum array
         $dasarHukum = $request->dasar_hukum ? array_filter($request->dasar_hukum, function ($value) {
             return !is_null($value) && trim($value) !== '';
         }) : [];
-        // Re-index array
         $dasarHukum = array_values($dasarHukum);
 
-        // Update or create in dasar_hukums table
         DasarHukum::updateOrCreate(
             [
-                'npsn' => $request->npsn,
+                'kode_lembaga' => $request->kode_lembaga,
                 'tahun_anggaran' => (int) $request->tahun_anggaran,
             ],
             [
@@ -138,22 +117,20 @@ class DasarHukumController extends Controller
             ]
         );
 
-        // Simpan juga ke sekolahs.dasar_hukum jika tahun berjalan (backward compatibility)
         if ((int) $request->tahun_anggaran === (int) date('Y')) {
-            $sekolah->update([
+            $lembaga->update([
                 'dasar_hukum' => $dasarHukum,
             ]);
         }
 
-        // Keep selections in session
         session(['selected_tahun_anggaran' => (int) $request->tahun_anggaran]);
         if ($user->role == 'superadmin') {
-            session(['selected_npsn' => $request->npsn]);
+            session(['selected_kode_lembaga' => $request->kode_lembaga]);
         }
 
         return redirect()->route('dasar_hukum.index', [
-            'npsn' => $request->npsn,
+            'kode_lembaga' => $request->kode_lembaga,
             'tahun' => $request->tahun_anggaran,
-        ])->with('success', 'Dasar Hukum Tahun Anggaran ' . $request->tahun_anggaran . ' berhasil diperbarui untuk ' . $sekolah->nama_sekolah . '.');
+        ])->with('success', 'Dasar Hukum Tahun Anggaran ' . $request->tahun_anggaran . ' berhasil diperbarui untuk ' . $lembaga->nama_lembaga . '.');
     }
 }
