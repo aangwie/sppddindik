@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AppUpdateController;
 use App\Http\Controllers\SuperadminProfileController;
 use App\Http\Controllers\DasarHukumController;
+use App\Http\Controllers\SuratTugasKhususController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -49,6 +50,9 @@ Route::middleware('auth')->group(function () {
     // MENU SPPD
     Route::resource('sppd', SppdController::class);
     Route::get('/sppd/{id}/print', [SppdController::class, 'print'])->name('sppd.print');
+
+    // MENU SURAT TUGAS KHUSUS (sisi non admin / admin lembaga)
+    Route::get('/surat-tugas-khusus', [SuratTugasKhususController::class, 'index'])->name('surat_tugas_khusus.index');
 
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
