@@ -148,7 +148,7 @@
                         </p>
                     @else
                         <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
-                            <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                             <div>
                                 <p class="font-semibold">Belum ada Dasar Hukum untuk Tahun Anggaran {{ $tahunAnggaran }}.</p>
                                 <p class="mt-0.5 text-gray-600">Surat akan hanya menggunakan Dasar Surat spesifik di bawah, atau Anda dapat mengatur dasar hukum terlebih dahulu.</p>
@@ -246,7 +246,7 @@
                 <a href="{{ route('sppd.index', isset($lembagaContext) ? ['kode_lembaga' => $lembagaContext->kode_lembaga] : []) }}"
                     class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
                 <button type="submit"
-                    class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:-translate-y-0.5">
+                    class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition  hover:-translate-y-0.5">
                     Simpan Data SPPD
                 </button>
             </div>

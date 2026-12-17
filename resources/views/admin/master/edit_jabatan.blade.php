@@ -6,7 +6,7 @@
         <h2 class="text-xl font-bold mb-4 text-blue-600">Edit Nama Jabatan</h2>
 
         @if($errors->any())
-            <div class="mb-4 bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm">
+            <div class="mb-4 bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded-sm text-sm">
                 {{ $errors->first() }}
             </div>
         @endif

@@ -9,7 +9,7 @@
             <p class="text-xs text-gray-500">Kelola data guru dan staf tata usaha</p>
         </div>
 
-        <a href="{{ route('pegawai.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-md flex items-center justify-center transform hover:-translate-y-0.5">
+        <a href="{{ route('pegawai.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-md flex items-center justify-center  hover:-translate-y-0.5">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
@@ -18,7 +18,7 @@
     </div>
 
     @if(session('success'))
-        <div class="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm flex items-center">
+        <div class="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-sm shadow-sm flex items-center">
             <svg class="w-5 h-5 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
             </svg>
@@ -73,7 +73,7 @@
 
                             <td class="px-4 py-4">
                                 @if($pegawai->pangkat)
-                                    <span class="text-xs font-semibold text-purple-700 bg-purple-100 px-2 py-1 rounded">
+                                    <span class="text-xs font-semibold text-purple-700 bg-purple-100 px-2 py-1 rounded-sm">
                                         {{ $pegawai->pangkat->nama_pangkat }}
                                     </span>
                                 @else
@@ -83,7 +83,7 @@
 
                             <td class="px-4 py-4">
                                 @if($pegawai->golongan)
-                                    <span class="text-xs font-semibold text-teal-700 bg-teal-100 px-2 py-1 rounded">
+                                    <span class="text-xs font-semibold text-teal-700 bg-teal-100 px-2 py-1 rounded-sm">
                                         {{ $pegawai->golongan->nama_golongan }}
                                     </span>
                                 @else

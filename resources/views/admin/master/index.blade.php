@@ -3,13 +3,13 @@
 @section('header_title', 'Pengaturan Master Referensi')
 @section('content')
     @if(session('success'))
-        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-sm shadow-sm">
             {{ session('success') }}
         </div>
     @endif
 
     @if($errors->any())
-        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-sm shadow-sm">
             <ul class="list-disc pl-5 text-sm">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -29,7 +29,7 @@
                     </svg>
                     <span class="truncate">Master Jabatan</span>
                 </h2>
-                <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded shrink-0">{{ count($jabatans) }} Data</span>
+                <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded-sm shrink-0">{{ count($jabatans) }} Data</span>
             </div>
 
             <div class="p-5">
@@ -80,7 +80,7 @@
                     </svg>
                     <span class="truncate">Master Pangkat</span>
                 </h2>
-                <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded shrink-0">{{ count($pangkats) }} Data</span>
+                <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded-sm shrink-0">{{ count($pangkats) }} Data</span>
             </div>
 
             <div class="p-5">
@@ -131,7 +131,7 @@
                     </svg>
                     <span class="truncate">Master Golongan</span>
                 </h2>
-                <span class="bg-teal-500 text-white text-xs px-2 py-1 rounded shrink-0">{{ count($golongans) }} Data</span>
+                <span class="bg-teal-500 text-white text-xs px-2 py-1 rounded-sm shrink-0">{{ count($golongans) }} Data</span>
             </div>
 
             <div class="p-5">

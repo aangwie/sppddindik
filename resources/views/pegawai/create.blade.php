@@ -3,7 +3,7 @@
 @section('header_title', 'Form Pegawai Baru')
 @section('content')
 <div class="max-w-lg mx-auto bg-white rounded-xl shadow-lg w-full overflow-hidden">
-    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4 border-b border-blue-700">
+    <div class="bg-linear-to-r from-blue-600 to-indigo-600 px-6 py-4 border-b border-blue-700">
         <h2 class="text-white font-bold text-lg">Tambah Pegawai Baru</h2>
     </div>
 
@@ -24,7 +24,7 @@
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
-            <select name="jabatan_id" required class="w-full border p-2 rounded">
+            <select name="jabatan_id" required class="w-full border p-2 rounded-sm">
                 <option value="" disabled selected>-- Pilih Jabatan --</option>
                 @foreach($jabatans as $jabatan)
                 <option value="{{ $jabatan->id }}">{{ $jabatan->nama_jabatan }}</option>
@@ -60,7 +60,7 @@
 
         <div class="flex flex-col-reverse sm:flex-row items-center justify-end pt-4 gap-3">
             <a href="{{ route('pegawai.index') }}" class="text-gray-500 hover:text-gray-700 font-medium text-sm">Batal</a>
-            <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">
+            <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow-sm transition">
                 Simpan Data
             </button>
         </div>

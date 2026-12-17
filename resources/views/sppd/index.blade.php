@@ -25,7 +25,7 @@
                 @endif
 
                 <button type="button" @click="openYearModal = true"
-                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow flex items-center transition transform hover:-translate-y-0.5 text-sm">
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm flex items-center transition  hover:-translate-y-0.5 text-sm">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -54,7 +54,7 @@
                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
                 class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
 
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-5 sm:px-6 py-5 text-white">
+                <div class="bg-linear-to-r from-blue-600 to-indigo-700 px-5 sm:px-6 py-5 text-white">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
                             <div class="p-2 bg-white/10 rounded-xl shrink-0">
@@ -113,7 +113,7 @@
         </div>
 
         @if(session('success'))
-            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm flex items-center">
+            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-sm shadow-sm flex items-center">
                 <svg class="w-5 h-5 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
@@ -121,7 +121,7 @@
             </div>
         @endif
 
-        <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-gray-100">
                 <h3 class="text-sm font-bold text-gray-700">Daftar Surat Perjalanan Dinas</h3>
             </div>
@@ -142,7 +142,7 @@
                                 <td class="px-4 py-4 font-bold text-gray-800 align-top">
                                     <div>{{ $sppd->nomor_surat }}</div>
                                     <div class="mt-1">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
                                             TA {{ $sppd->tahun_anggaran ?? \Carbon\Carbon::parse($sppd->tanggal_surat)->year }}
                                         </span>
                                     </div>

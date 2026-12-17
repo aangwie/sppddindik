@@ -135,14 +135,14 @@
          class="fixed inset-0 z-50 overflow-y-auto"
          aria-labelledby="modal-title" role="dialog" aria-modal="true">
 
-        <div x-show="open" @click="open = false" class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+        <div x-show="open" @click="open = false" class="fixed inset-0 bg-gray-500/75 transition-opacity"></div>
 
         <div class="fixed inset-0 z-10 overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
                 <div x-show="open" @click.outside="open = false"
-                     class="relative transform overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all w-full sm:my-8 sm:max-w-lg">
+                     class="relative  overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all w-full sm:my-8 sm:max-w-lg">
 
-                    <div class="bg-gradient-to-r from-purple-600 to-purple-700 px-6 py-4">
+                    <div class="bg-linear-to-r from-purple-600 to-purple-700 px-6 py-4">
                         <h3 class="text-lg font-bold text-white flex items-center">
                             <svg class="w-6 h-6 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
@@ -168,7 +168,7 @@
                                     placeholder="Ulangi password baru">
                             </div>
                             <div x-show="newPassword && confirmPassword && newPassword !== confirmPassword"
-                                 class="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm">
+                                 class="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded-sm text-sm">
                                 Password tidak cocok!
                             </div>
                         </div>

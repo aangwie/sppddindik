@@ -4,13 +4,13 @@
 @section('content')
     <div class="max-w-4xl mx-auto">
         @if(session('success'))
-            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
+            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-sm shadow-sm">
                 {{ session('success') }}
             </div>
         @endif
 
         @if(session('error'))
-            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-sm shadow-sm">
                 {{ session('error') }}
             </div>
         @endif
@@ -18,7 +18,7 @@
         {{-- SUPERADMIN: Form Pilih Lembaga & Tahun Anggaran --}}
         @if(Auth::user()->role == 'superadmin')
             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
-                <div class="bg-gradient-to-r from-purple-700 to-purple-800 px-5 sm:px-6 py-4 border-b border-purple-600">
+                <div class="bg-linear-to-r from-purple-700 to-purple-800 px-5 sm:px-6 py-4 border-b border-purple-600">
                     <h2 class="text-white font-bold text-lg flex items-center">
                         <svg class="w-6 h-6 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -108,7 +108,7 @@
         {{-- Form Edit Dasar Hukum (tampil jika lembaga sudah dipilih) --}}
         @if($lembaga)
             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-                <div class="bg-gradient-to-r from-slate-700 to-slate-800 px-5 sm:px-6 py-4 border-b border-slate-600 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                <div class="bg-linear-to-r from-slate-700 to-slate-800 px-5 sm:px-6 py-4 border-b border-slate-600 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
                     <div>
                         <h2 class="text-white font-bold text-lg flex items-center">
                             <svg class="w-6 h-6 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,7 +120,7 @@
                         </h2>
                         <p class="text-gray-300 text-sm">{{ $lembaga->nama_lembaga }} (Kode Lembaga: {{ $lembaga->kode_lembaga }})</p>
                     </div>
-                    <div class="bg-blue-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold self-start sm:self-auto flex items-center gap-1.5 shadow">
+                    <div class="bg-blue-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold self-start sm:self-auto flex items-center gap-1.5 shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
@@ -184,7 +184,7 @@
                                 Menyimpan untuk Tahun Anggaran: <strong>{{ $selectedTahun }}</strong>
                             </span>
                             <button type="submit"
-                                class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 sm:px-8 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                                class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 sm:px-8 rounded-lg shadow-lg hover:shadow-xl transition  hover:-translate-y-0.5">
                                 Simpan Dasar Hukum (Tahun {{ $selectedTahun }})
                             </button>
                         </div>
@@ -193,7 +193,7 @@
             </div>
         @elseif(Auth::user()->role == 'admin_lembaga')
             {{-- Admin lembaga tapi lembaga tidak ditemukan --}}
-            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-6 rounded shadow-sm">
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-6 rounded-sm shadow-sm">
                 <div class="flex items-center">
                     <svg class="w-6 h-6 mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

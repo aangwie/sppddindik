@@ -36,7 +36,7 @@
 
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-5 sm:px-6 py-4 border-b border-blue-700">
+                    <div class="bg-linear-to-r from-blue-600 to-indigo-600 px-5 sm:px-6 py-4 border-b border-blue-700">
                         <h3 class="text-white font-semibold flex items-center">
                             <svg class="w-5 h-5 mr-2 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
@@ -62,19 +62,19 @@
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Lembaga</label>
                             <input type="text" name="nama_lembaga" value="{{ old('nama_lembaga', $lembaga->nama_lembaga) }}" required
-                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder-gray-400" placeholder="Contoh: Dinas Pendidikan Kabupaten Pacitan">
+                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder:text-gray-400" placeholder="Contoh: Dinas Pendidikan Kabupaten Pacitan">
                         </div>
 
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Lokasi Lembaga</label>
                             <input type="text" name="lokasi_lembaga" value="{{ old('lokasi_lembaga', $lembaga->lokasi_lembaga) }}"
-                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder-gray-400" placeholder="Kabupaten Pacitan">
+                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder:text-gray-400" placeholder="Kabupaten Pacitan">
                         </div>
 
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Alamat Lengkap</label>
                             <textarea name="alamat_lembaga" rows="4" required
-                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder-gray-400">{{ old('alamat_lembaga', $lembaga->alamat_lembaga) }}</textarea>
+                                class="w-full border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent px-4 py-3 border transition text-gray-800 placeholder:text-gray-400">{{ old('alamat_lembaga', $lembaga->alamat_lembaga) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
 
             <div class="lg:col-span-1 space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden lg:sticky lg:top-6">
-                    <div class="bg-gradient-to-r from-purple-600 to-pink-600 px-5 sm:px-6 py-4 border-b border-purple-700">
+                    <div class="bg-linear-to-r from-purple-600 to-pink-600 px-5 sm:px-6 py-4 border-b border-purple-700">
                         <h3 class="text-white font-semibold flex items-center">
                             <svg class="w-5 h-5 mr-2 opacity-80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
@@ -116,7 +116,7 @@
                         </div>
 
                         <div class="pt-4">
-                            <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition">
+                            <button type="submit" class="w-full py-3 px-4 bg-linear-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition">
                                 Simpan Perubahan
                             </button>
                         </div>

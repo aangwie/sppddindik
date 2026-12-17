@@ -6,7 +6,7 @@
 @section('content')
     <div class="max-w-5xl mx-auto">
         <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-5 sm:px-8 py-6 text-white">
+            <div class="bg-linear-to-r from-blue-600 to-indigo-700 px-5 sm:px-8 py-6 text-white">
                 <div class="flex items-center gap-4">
                     <div class="p-3 bg-white/15 rounded-xl shrink-0">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -4,7 +4,7 @@
 @section('content')
 
     @if(session('success'))
-        <div class="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm">{{ session('success') }}</div>
+        <div class="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-sm shadow-sm">{{ session('success') }}</div>
     @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
@@ -18,7 +18,7 @@
             </h3>
 
             @if($errors->any())
-                <div class="mb-4 bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm">
+                <div class="mb-4 bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded-sm text-sm">
                     <ul class="list-disc pl-5">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -51,7 +51,7 @@
             </form>
         </div>
 
-        <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-lg p-5 sm:p-6 text-white flex flex-col justify-center">
+        <div class="bg-linear-to-br from-slate-800 to-slate-900 rounded-xl shadow-lg p-5 sm:p-6 text-white flex flex-col justify-center">
             <h3 class="text-lg font-bold mb-6 text-indigo-300">Simulasi Nomor Surat</h3>
 
             <div class="bg-white/10 p-5 sm:p-6 rounded-xl border border-white/10 backdrop-blur-sm">

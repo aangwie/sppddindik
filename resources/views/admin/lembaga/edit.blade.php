@@ -7,7 +7,7 @@
         <h2 class="text-xl sm:text-2xl font-bold mb-6 text-gray-800">Edit Data Lembaga</h2>
 
         @if($errors->any())
-            <div class="mb-5 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded text-sm">
+            <div class="mb-5 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-sm text-sm">
                 <ul class="list-disc pl-5 space-y-1">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -23,25 +23,25 @@
             <div>
                 <label class="block text-gray-700 text-sm font-bold mb-2">Kode Lembaga (Tidak dapat diubah)</label>
                 <input type="text" value="{{ $lembaga->kode_lembaga }}" disabled
-                    class="w-full bg-gray-200 text-gray-600 border border-gray-200 rounded py-3 px-4 leading-tight cursor-not-allowed">
+                    class="w-full bg-gray-200 text-gray-600 border border-gray-200 rounded-sm py-3 px-4 leading-tight cursor-not-allowed">
             </div>
 
             <div>
                 <label class="block text-gray-700 text-sm font-bold mb-2">Nama Lembaga</label>
                 <input type="text" name="nama_lembaga" value="{{ old('nama_lembaga', $lembaga->nama_lembaga) }}" required
-                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
+                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded-sm py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
             </div>
 
             <div>
                 <label class="block text-gray-700 text-sm font-bold mb-2">Email Lembaga</label>
                 <input type="email" name="email_lembaga" value="{{ old('email_lembaga', $lembaga->email_lembaga) }}"
-                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
+                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded-sm py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">
             </div>
 
             <div>
                 <label class="block text-gray-700 text-sm font-bold mb-2">Alamat Lengkap</label>
                 <textarea name="alamat_lembaga" rows="3" required
-                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">{{ old('alamat_lembaga', $lembaga->alamat_lembaga) }}</textarea>
+                    class="w-full bg-gray-50 text-gray-700 border border-gray-300 rounded-sm py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-blue-500">{{ old('alamat_lembaga', $lembaga->alamat_lembaga) }}</textarea>
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">

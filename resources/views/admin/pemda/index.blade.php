@@ -4,13 +4,13 @@
 @section('content')
     <div class="max-w-4xl mx-auto">
         @if(session('success'))
-            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
+            <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-sm shadow-sm">
                 {{ session('success') }}
             </div>
         @endif
 
         <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-            <div class="bg-gradient-to-r from-slate-700 to-slate-800 px-6 py-4 border-b border-slate-600">
+            <div class="bg-linear-to-r from-slate-700 to-slate-800 px-6 py-4 border-b border-slate-600">
                 <h2 class="text-white font-bold text-lg flex items-center">
                     <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -40,7 +40,7 @@
                                     onerror="console.log('Gagal memuat: ' + this.src)">
 
                                 <div
-                                    class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                                    class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
                                     <p class="text-white text-xs font-bold">Ganti Logo</p>
                                 </div>
                             </div>
@@ -72,7 +72,7 @@
 
                         <div class="pt-4 flex justify-end">
                             <button type="submit"
-                                class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
+                                class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition  hover:-translate-y-1">
                                 Simpan Perubahan
                             </button>
                         </div>

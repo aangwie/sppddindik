@@ -5,8 +5,8 @@
 
 @section('content')
 
-    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white shadow-xl mb-8 relative overflow-hidden group">
-        <div class="absolute right-0 top-0 h-full w-1/2 bg-white opacity-5 transform skew-x-12 translate-x-10 pointer-events-none transition group-hover:translate-x-5"></div>
+    <div class="bg-linear-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 text-white shadow-xl mb-8 relative overflow-hidden group">
+        <div class="absolute right-0 top-0 h-full w-1/2 bg-white opacity-5  skew-x-12 translate-x-10 pointer-events-none transition group-hover:translate-x-5"></div>
         <div class="absolute -bottom-10 right-10 opacity-10 pointer-events-none">
             <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
         </div>
@@ -37,7 +37,7 @@
 
             <div class="mt-8 flex gap-3">
                 @if(Auth::user()->role == 'admin_lembaga')
-                    <a href="{{ route('sppd.create') }}" class="px-5 py-2.5 bg-white text-blue-700 font-bold rounded-lg shadow-lg hover:bg-gray-50 hover:scale-105 transition transform text-sm flex items-center">
+                    <a href="{{ route('sppd.create') }}" class="px-5 py-2.5 bg-white text-blue-700 font-bold rounded-lg shadow-lg hover:bg-gray-50 hover:scale-105 transition  text-sm flex items-center">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Buat Surat Baru
                     </a>
@@ -52,7 +52,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         
-        <div class="bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+        <div class="bg-linear-to-br from-blue-600 to-cyan-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
             <div class="relative z-10 flex justify-between items-start">
                 <div>
                     <h4 class="text-blue-100 text-xs font-bold uppercase tracking-wider">
@@ -66,7 +66,7 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-purple-600 to-pink-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+        <div class="bg-linear-to-br from-purple-600 to-pink-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
             <div class="relative z-10 flex justify-between items-start">
                 <div>
                     <h4 class="text-purple-100 text-xs font-bold uppercase tracking-wider">
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-orange-500 to-yellow-400 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+        <div class="bg-linear-to-br from-orange-500 to-yellow-400 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
              <div class="relative z-10 flex justify-between items-start">
                 <div>
                     <h4 class="text-orange-100 text-xs font-bold uppercase tracking-wider">
