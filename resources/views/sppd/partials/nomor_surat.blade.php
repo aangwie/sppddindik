@@ -272,7 +272,7 @@
     </p>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     var root = document.querySelector('.nomor-surat-klasifikasi');
     if (!root) return;

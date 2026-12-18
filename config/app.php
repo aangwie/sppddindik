@@ -97,6 +97,18 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Registrasi Publik
+    |--------------------------------------------------------------------------
+    |
+    | Nonaktif secara default. Aktifkan hanya jika pendaftaran lembaga baru
+    | memang dibuka untuk umum (ALLOW_PUBLIC_REGISTRATION=true).
+    |
+    */
+
+    'allow_public_registration' => (bool) env('ALLOW_PUBLIC_REGISTRATION', false),
+
     'key' => env('APP_KEY'),
 
     'previous_keys' => [

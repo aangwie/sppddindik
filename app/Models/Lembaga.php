@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Lembaga extends Model
 {
-    protected $guarded = ['id'];
+    use BelongsToTenant;
 
     protected $fillable = [
         'kode_lembaga',

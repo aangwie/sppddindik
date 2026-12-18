@@ -74,7 +74,7 @@
                                         </svg>
                                     </a>
                                     <form action="{{ route('kop_khusus.destroy', $kopKhusus->id) }}" method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kop khusus ini?')">
+                                        data-confirm="Apakah Anda yakin ingin menghapus kop khusus ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

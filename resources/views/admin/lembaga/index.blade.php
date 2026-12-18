@@ -96,7 +96,7 @@
                                     </button>
 
                                     <form action="{{ route('lembaga.destroy', $lembaga->id) }}" method="POST"
-                                        onsubmit="return confirm('PERINGATAN KERAS:\n\nMenghapus Lembaga {{ $lembaga->nama_lembaga }} akan menghapus seluruh data terkait:\n- Akun Admin Lembaga\n- Data Pegawai\n- Data SPPD\n\nTindakan ini tidak dapat dibatalkan. Lanjutkan?');">
+                                        data-confirm="PERINGATAN KERAS: Menghapus Lembaga {{ $lembaga->nama_lembaga }} akan menghapus seluruh akun admin, data pegawai, dan data SPPD. Tindakan ini tidak dapat dibatalkan. Lanjutkan?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="p-2 text-red-600 hover:text-red-800 bg-red-100 hover:bg-red-200 rounded-lg transition" title="Hapus Permanen">
@@ -157,13 +157,13 @@
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Password Baru</label>
-                                <input type="password" name="new_password" x-model="newPassword" required minlength="6"
+                                <input type="password" name="new_password" x-model="newPassword" required minlength="10"
                                     class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition"
-                                    placeholder="Minimal 6 karakter">
+                                    placeholder="Minimal 10 karakter, kombinasi huruf & angka">
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Konfirmasi Password</label>
-                                <input type="password" name="new_password_confirmation" x-model="confirmPassword" required minlength="6"
+                                <input type="password" name="new_password_confirmation" x-model="confirmPassword" required minlength="10"
                                     class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition"
                                     placeholder="Ulangi password baru">
                             </div>

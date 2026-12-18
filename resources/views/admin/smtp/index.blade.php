@@ -44,8 +44,10 @@
 
             <div>
                 <label class="block text-sm font-bold text-gray-700 mb-2">SMTP Password</label>
-                <input type="password" name="mail_password" value="{{ $smtp->mail_password }}" required
+                <input type="password" name="mail_password" value="" autocomplete="new-password"
+                    placeholder="Kosongkan jika tidak ingin mengubah password"
                     class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-slate-500">
+                <p class="text-xs text-gray-500 mt-1">Password lama tidak ditampilkan. Isi hanya jika ingin mengganti.</p>
             </div>
 
             <div>

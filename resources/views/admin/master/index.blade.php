@@ -53,7 +53,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                                         </svg>
                                     </a>
-                                    <form action="{{ route('master.jabatan.destroy', $jabatan->id) }}" method="POST" onsubmit="return confirm('Hapus jabatan ini?')">
+                                    <form action="{{ route('master.jabatan.destroy', $jabatan->id) }}" method="POST" data-confirm="Hapus jabatan ini?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="text-red-500 hover:text-red-600 p-1" title="Hapus">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                                         </svg>
                                     </a>
-                                    <form action="{{ route('master.pangkat.destroy', $pangkat->id) }}" method="POST" onsubmit="return confirm('Hapus pangkat ini?')">
+                                    <form action="{{ route('master.pangkat.destroy', $pangkat->id) }}" method="POST" data-confirm="Hapus pangkat ini?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="text-red-500 hover:text-red-600 p-1" title="Hapus">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +155,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                                         </svg>
                                     </a>
-                                    <form action="{{ route('master.golongan.destroy', $golongan->id) }}" method="POST" onsubmit="return confirm('Hapus golongan ini?')">
+                                    <form action="{{ route('master.golongan.destroy', $golongan->id) }}" method="POST" data-confirm="Hapus golongan ini?">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="text-red-500 hover:text-red-600 p-1" title="Hapus">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

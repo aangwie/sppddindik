@@ -107,9 +107,17 @@
                         <div class="border-t border-gray-100 my-2"></div>
 
                         <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Password Saat Ini</label>
+                            <input type="password" name="current_password" autocomplete="current-password"
+                                class="w-full border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 px-4 py-2 border text-sm @error('current_password') border-red-500 @enderror"
+                                placeholder="Wajib jika mengubah email atau password">
+                            @error('current_password') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
                             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Ganti Password</label>
                             <input type="password" name="password"
-                                class="w-full border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 px-4 py-2 border text-sm mb-2" placeholder="Password Baru (Opsional)">
+                                class="w-full border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 px-4 py-2 border text-sm mb-2" placeholder="Password Baru (Opsional, min. 10 karakter)" minlength="10" autocomplete="new-password">
                             <input type="password" name="password_confirmation"
                                 class="w-full border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 px-4 py-2 border text-sm" placeholder="Ulangi Password Baru">
                             <p class="text-[10px] text-gray-400 mt-2">Biarkan kosong jika tidak ingin mengganti password.</p>

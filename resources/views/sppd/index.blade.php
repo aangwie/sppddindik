@@ -199,7 +199,7 @@
                                         </a>
 
                                         <form action="{{ route('sppd.destroy', $sppd->id) }}" method="POST"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus surat ini? Data tidak bisa dikembalikan.')">
+                                            data-confirm="Apakah Anda yakin ingin menghapus surat ini? Data tidak bisa dikembalikan.">
                                             @csrf @method('DELETE')
                                             <button type="submit"
                                                 class="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition"

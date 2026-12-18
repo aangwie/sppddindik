@@ -2,17 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePegawaiRequest;
+use App\Http\Requests\UpdatePegawaiRequest;
 use App\Models\Golongan;
 use App\Models\Jabatan;
 use App\Models\Pangkat;
 use App\Models\Pegawai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class PegawaiController extends Controller
 {
+    private function ensureAdminLembaga(): void
+    {
+        if (Auth::user()->role !== 'admin_lembaga') {
+            abort(403, 'Menu Data Pegawai hanya untuk admin lembaga.');
+        }
+    }
+
     public function index(Request $request)
     {
+        $this->ensureAdminLembaga();
+
         $user = Auth::user();
 
         $query = Pegawai::with(['jabatan', 'pangkat', 'golongan'])
@@ -29,6 +41,8 @@ class PegawaiController extends Controller
 
     public function create()
     {
+        $this->ensureAdminLembaga();
+
         $jabatans = Jabatan::all();
         $pangkats = Pangkat::all();
         $golongans = Golongan::all();
@@ -36,24 +50,18 @@ class PegawaiController extends Controller
         return view('pegawai.create', compact('jabatans', 'pangkats', 'golongans'));
     }
 
-    public function store(Request $request)
+    public function store(StorePegawaiRequest $request)
     {
-        $request->validate([
-            'nama_pegawai' => 'required',
-            'jabatan_id' => 'required',
-            'jabatan_kepegawaian' => 'nullable|string|max:255',
-            'pangkat_id' => 'required',
-            'golongan_id' => 'required',
-        ]);
+        $validated = $request->validated();
 
         Pegawai::create([
             'kode_lembaga' => Auth::user()->kode_lembaga,
-            'nama_pegawai' => $request->nama_pegawai,
-            'nip' => $request->nip,
-            'jabatan_id' => $request->jabatan_id,
-            'jabatan_kepegawaian' => $request->jabatan_kepegawaian,
-            'pangkat_id' => $request->pangkat_id,
-            'golongan_id' => $request->golongan_id,
+            'nama_pegawai' => $validated['nama_pegawai'],
+            'nip' => $validated['nip'] ?? null,
+            'jabatan_id' => $validated['jabatan_id'],
+            'jabatan_kepegawaian' => $validated['jabatan_kepegawaian'] ?? null,
+            'pangkat_id' => $validated['pangkat_id'],
+            'golongan_id' => $validated['golongan_id'],
         ]);
 
         return redirect()->route('pegawai.index')->with('success', 'Pegawai berhasil disimpan');
@@ -61,7 +69,14 @@ class PegawaiController extends Controller
 
     public function edit($id)
     {
-        $pegawai = Pegawai::where('id', $id)->where('kode_lembaga', Auth::user()->kode_lembaga)->firstOrFail();
+        $this->ensureAdminLembaga();
+
+        $pegawai = Pegawai::where('id', $id)
+            ->where('kode_lembaga', Auth::user()->kode_lembaga)
+            ->firstOrFail();
+
+        Gate::authorize('view', $pegawai);
+
         $jabatans = Jabatan::all();
         $pangkats = Pangkat::all();
         $golongans = Golongan::all();
@@ -69,23 +84,38 @@ class PegawaiController extends Controller
         return view('pegawai.edit', compact('pegawai', 'jabatans', 'pangkats', 'golongans'));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdatePegawaiRequest $request, $id)
     {
-        $pegawai = Pegawai::findOrFail($id);
+        $pegawai = Pegawai::where('id', $id)
+            ->where('kode_lembaga', Auth::user()->kode_lembaga)
+            ->firstOrFail();
+
+        Gate::authorize('update', $pegawai);
+
+        $validated = $request->validated();
+
         $pegawai->update([
-            'nama_pegawai' => $request->nama_pegawai,
-            'nip' => $request->nip,
-            'jabatan_id' => $request->jabatan_id,
-            'jabatan_kepegawaian' => $request->jabatan_kepegawaian,
-            'pangkat_id' => $request->pangkat_id,
-            'golongan_id' => $request->golongan_id,
+            'nama_pegawai' => $validated['nama_pegawai'],
+            'nip' => $validated['nip'] ?? null,
+            'jabatan_id' => $validated['jabatan_id'],
+            'jabatan_kepegawaian' => $validated['jabatan_kepegawaian'] ?? null,
+            'pangkat_id' => $validated['pangkat_id'],
+            'golongan_id' => $validated['golongan_id'],
         ]);
+
         return redirect()->route('pegawai.index')->with('success', 'Pegawai berhasil diupdate');
     }
 
     public function destroy($id)
     {
-        $pegawai = Pegawai::where('id', $id)->where('kode_lembaga', Auth::user()->kode_lembaga)->firstOrFail();
+        $this->ensureAdminLembaga();
+
+        $pegawai = Pegawai::where('id', $id)
+            ->where('kode_lembaga', Auth::user()->kode_lembaga)
+            ->firstOrFail();
+
+        Gate::authorize('delete', $pegawai);
+
         $pegawai->delete();
 
         return redirect()->route('pegawai.index')->with('success', 'Data Pegawai berhasil dihapus.');

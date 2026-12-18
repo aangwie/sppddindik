@@ -35,9 +35,8 @@
                         {{-- Dropdown Pilih Lembaga --}}
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Lembaga</label>
-                            <select name="kode_lembaga" id="dropdown-kode-lembaga"
-                                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition"
-                                onchange="this.form.submit()">
+                            <select name="kode_lembaga" id="dropdown-kode-lembaga" data-auto-submit
+                                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
                                 <option value="">-- Pilih Lembaga --</option>
                                 @foreach($lembagas as $l)
                                     <option value="{{ $l->kode_lembaga }}" {{ $selectedKodeLembaga == $l->kode_lembaga ? 'selected' : '' }}>
@@ -55,7 +54,7 @@
                                     placeholder="Contoh: LMB-001"
                                     value="{{ $selectedKodeLembaga }}"
                                     class="flex-1 min-w-0 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
-                                <button type="submit" onclick="document.querySelector('[name=kode_lembaga]').value = document.getElementById('manual-kode-lembaga').value"
+                                <button type="submit" data-copy-value-from="#manual-kode-lembaga" data-copy-value-to="[name='kode_lembaga']"
                                     class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-3 rounded-lg transition shrink-0">
                                     Cari
                                 </button>
@@ -65,9 +64,8 @@
                         {{-- Dropdown Tahun Anggaran --}}
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Tahun Anggaran</label>
-                            <select name="tahun" id="dropdown-tahun"
-                                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition font-semibold text-gray-800"
-                                onchange="this.form.submit()">
+                            <select name="tahun" id="dropdown-tahun" data-auto-submit
+                                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition font-semibold text-gray-800">
                                 @foreach($tahunList as $thn)
                                     <option value="{{ $thn }}" {{ $selectedTahun == $thn ? 'selected' : '' }}>
                                         Tahun {{ $thn }} {{ $thn == date('Y') ? '(Tahun Berjalan)' : '' }}
@@ -93,7 +91,7 @@
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <label for="admin-tahun-select" class="text-sm font-semibold text-gray-700 whitespace-nowrap">Tahun:</label>
                     <select id="admin-tahun-select"
-                        onchange="window.location.href = '{{ route('dasar_hukum.index') }}?tahun=' + this.value"
+                        data-year-redirect data-redirect-base="{{ route('dasar_hukum.index') }}"
                         class="flex-1 sm:flex-none border border-gray-300 rounded-lg px-4 py-2 text-sm font-bold text-blue-700 bg-blue-50 focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
                         @foreach($tahunList as $thn)
                             <option value="{{ $thn }}" {{ $selectedTahun == $thn ? 'selected' : '' }}>
@@ -152,12 +150,12 @@
                                 @endphp
 
                                 @foreach($items as $index => $item)
-                                    <div class="flex gap-2 items-center">
-                                        <span class="font-bold text-gray-500 text-sm w-6 text-center shrink-0">{{ $loop->iteration }}.</span>
+                                    <div class="flex gap-2 items-center" data-row-item>
+                                        <span class="font-bold text-gray-500 text-sm w-6 text-center shrink-0" data-row-number>{{ $loop->iteration }}.</span>
                                         <input type="text" name="dasar_hukum[]" value="{{ $item }}"
                                             class="w-full min-w-0 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-slate-500 focus:outline-none transition text-sm"
                                             placeholder="Contoh: Peraturan Daerah Nomor ... tentang APBD Tahun Anggaran {{ $selectedTahun }}">
-                                        <button type="button" onclick="removeDasarHukum(this)"
+                                        <button type="button" data-row-remove
                                             title="Hapus baris"
                                             class="text-red-500 hover:text-red-700 p-1.5 transition shrink-0">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +167,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <button type="button" onclick="addDasarHukum()"
+                            <button type="button" data-row-add="#dasar-hukum-row-template" data-row-container="#dasar-hukum-container"
                                 class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center transition">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -223,33 +221,16 @@
         @endif
     </div>
 
-    <script>
-        function addDasarHukum() {
-            const container = document.getElementById('dasar-hukum-container');
-            const count = container.children.length + 1;
+    <template id="dasar-hukum-row-template">
+        <div class="flex gap-2 items-center" data-row-item>
+            <span class="font-bold text-gray-500 text-sm w-6 text-center shrink-0" data-row-number>#.</span>
+            <input type="text" name="dasar_hukum[]" value=""
+                class="w-full min-w-0 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-slate-500 focus:outline-none transition text-sm"
+                placeholder="Contoh: Peraturan Daerah Nomor ... tentang APBD Tahun Anggaran {{ $selectedTahun }}">
+            <button type="button" data-row-remove title="Hapus baris" class="text-red-500 hover:text-red-700 p-1.5 transition shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+        </div>
+    </template>
 
-            const div = document.createElement('div');
-            div.className = 'flex gap-2 items-center';
-            div.innerHTML = `
-                <span class="font-bold text-gray-500 text-sm w-6 text-center shrink-0">${count}.</span>
-                <input type="text" name="dasar_hukum[]" value=""
-                    class="w-full min-w-0 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-slate-500 focus:outline-none transition text-sm"
-                    placeholder="Contoh: Peraturan Daerah Nomor ... tentang APBD Tahun Anggaran {{ $selectedTahun }}">
-                <button type="button" onclick="removeDasarHukum(this)" title="Hapus baris" class="text-red-500 hover:text-red-700 p-1.5 transition shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                </button>
-            `;
-            container.appendChild(div);
-        }
-
-        function removeDasarHukum(btn) {
-            const container = document.getElementById('dasar-hukum-container');
-            if (container.children.length > 1) {
-                btn.parentElement.remove();
-                Array.from(container.children).forEach((child, index) => {
-                    child.querySelector('span').innerText = (index + 1) + '.';
-                });
-            }
-        }
-    </script>
 @endsection

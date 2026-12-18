@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Pegawai extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory;
 
     /**
      * Kolom yang boleh diisi secara massal (Mass Assignment).
@@ -22,6 +24,11 @@ class Pegawai extends Model
         'pangkat_id',
         'golongan_id',
     ];
+
+    public function scopeForLembaga(Builder $query, string $kodeLembaga): Builder
+    {
+        return $query->where($this->qualifyColumn('kode_lembaga'), $kodeLembaga);
+    }
 
     // Relasi ke Pangkat
     public function pangkat()

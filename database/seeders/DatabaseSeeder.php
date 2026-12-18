@@ -3,26 +3,42 @@
 namespace Database\Seeders;
 
 use Illuminate\Support\Facades\Hash;
-
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed akun superadmin awal dari environment variable.
+     * Tidak ada kredensial default yang ditanam di source code.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = env('SEED_SUPERADMIN_EMAIL');
+        $password = env('SEED_SUPERADMIN_PASSWORD');
 
-        User::create([
-            'name' => 'Administrator Pusat',
-            'email' => 'wirawan.aang5@gmail.com',
-            'password' => Hash::make('A4n6w!r4w4n'), // Password default
-            'role' => 'superadmin',
-            'kode_lembaga' => null, // Superadmin tidak terikat lembaga
-        ]);
+        if (!$email || !$password) {
+            $this->command?->warn(
+                'DatabaseSeeder dilewati: set SEED_SUPERADMIN_EMAIL dan SEED_SUPERADMIN_PASSWORD terlebih dahulu.'
+            );
+            return;
+        }
+
+        if (strlen((string) $password) < 10) {
+            $this->command?->error('SEED_SUPERADMIN_PASSWORD minimal 10 karakter.');
+            return;
+        }
+
+        User::updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => env('SEED_SUPERADMIN_NAME', 'Administrator Pusat'),
+                'password' => Hash::make($password),
+                'role' => 'superadmin',
+                'kode_lembaga' => null,
+            ]
+        );
+
+        $this->command?->info('Akun superadmin berhasil dibuat/diperbarui dari environment.');
     }
 }

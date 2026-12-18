@@ -30,14 +30,14 @@
 
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Password Baru</label>
-                <input type="password" name="password" required
+                <input type="password" name="password" required minlength="10" autocomplete="new-password"
                     class="w-full border border-gray-300 dark:border-slate-700 rounded-lg px-4 py-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder:text-gray-400 dark:placeholder:text-slate-500 transition">
                 @error('password') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Konfirmasi Password Baru</label>
-                <input type="password" name="password_confirmation" required
+                <input type="password" name="password_confirmation" required minlength="10" autocomplete="new-password"
                     class="w-full border border-gray-300 dark:border-slate-700 rounded-lg px-4 py-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder:text-gray-400 dark:placeholder:text-slate-500 transition">
             </div>
 

@@ -12,10 +12,94 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SuratTugasKhususController extends Controller
 {
+    private function validationRules(string $kodeLembaga): array
+    {
+        return [
+            'kop_khusus_id' => [
+                'required',
+                Rule::exists('kop_khusus', 'id')->where(fn ($query) => $query->where('kode_lembaga', $kodeLembaga)),
+            ],
+            'kode_klasifikasi' => 'required|string|max:100',
+            'nomor_surat_urut' => 'required|string|max:100',
+            'kode_lembaga_surat' => 'required|string|max:100',
+            'tahun_surat' => 'required|digits:4',
+            'tahun_anggaran' => 'required|integer|digits:4',
+            'tanggal_surat' => 'required|date',
+            'tempat_terbit' => 'required|string|max:255',
+            'pejabat_penerbit' => 'required|string|max:255',
+            'pegawai_ids' => 'required|array|min:1',
+            'pegawai_ids.*' => [
+                'integer',
+                Rule::exists('pegawais', 'id')->where(fn ($query) => $query->where('kode_lembaga', $kodeLembaga)),
+            ],
+            'dasar_surat' => 'required|string',
+            'maksud_tujuan' => 'required|string',
+            'asal_keberangkatan' => 'required|string|max:255',
+            'tempat_tujuan' => 'required|string|max:255',
+            'hari_pelaksanaan' => 'nullable|string|max:255',
+            'waktu_pelaksanaan' => 'nullable|string|max:255',
+            'tanggal_berangkat' => 'required|date',
+            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
+            'jenis_kendaraan' => 'required|string|max:255',
+            'kode_rekening' => 'nullable|string|max:255',
+            'instansi_tujuan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
+        ];
+    }
+
+    private function buildPayload(array $validated, array $nomorParts, int $lamaHari): array
+    {
+        return [
+            'kop_khusus_id' => $validated['kop_khusus_id'],
+            'kode_klasifikasi' => $nomorParts[0],
+            'nomor_surat_urut' => $nomorParts[1],
+            'kode_lembaga_surat' => $nomorParts[2],
+            'tahun_surat' => $nomorParts[3],
+            'nomor_surat' => implode('/', $nomorParts),
+            'tahun_anggaran' => (int) $validated['tahun_anggaran'],
+            'tanggal_surat' => $validated['tanggal_surat'],
+            'tempat_terbit' => $validated['tempat_terbit'],
+            'pejabat_penerbit' => $validated['pejabat_penerbit'],
+            'pegawai_id' => $validated['pegawai_ids'][0],
+            'dasar_surat' => $validated['dasar_surat'],
+            'maksud_tujuan' => $validated['maksud_tujuan'],
+            'asal_keberangkatan' => $validated['asal_keberangkatan'],
+            'tempat_tujuan' => $validated['tempat_tujuan'],
+            'hari_pelaksanaan' => $validated['hari_pelaksanaan'] ?? null,
+            'waktu_pelaksanaan' => $validated['waktu_pelaksanaan'] ?? null,
+            'tanggal_berangkat' => $validated['tanggal_berangkat'],
+            'tanggal_kembali' => $validated['tanggal_kembali'],
+            'lama_hari' => $lamaHari,
+            'jenis_kendaraan' => $validated['jenis_kendaraan'],
+            'kode_rekening' => $validated['kode_rekening'] ?? null,
+            'instansi_tujuan' => $validated['instansi_tujuan'] ?? null,
+            'keterangan' => $validated['keterangan'] ?? null,
+        ];
+    }
+
+    private function ensureUniqueNomor(string $nomor, string $kodeLembaga, ?int $ignoreId = null): void
+    {
+        $query = Sppd::where('kode_lembaga', $kodeLembaga)
+            ->where('jenis', Sppd::JENIS_KHUSUS)
+            ->where('nomor_surat', $nomor);
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        if ($query->exists()) {
+            throw ValidationException::withMessages([
+                'nomor_surat_urut' => 'Nomor surat sudah digunakan pada lembaga ini.',
+            ]);
+        }
+    }
+
     private function ensureAdminLembaga(): void
     {
         if (Auth::user()->role !== 'admin_lembaga') {
@@ -116,69 +200,33 @@ class SuratTugasKhususController extends Controller
     {
         $this->ensureAdminLembaga();
 
-        $user = Auth::user();
-        $kodeLembaga = $user->kode_lembaga;
+        $kodeLembaga = Auth::user()->kode_lembaga;
 
-        $request->validate([
-            'kop_khusus_id' => [
-                'required',
-                Rule::exists('kop_khusus', 'id')->where(fn ($query) => $query->where('kode_lembaga', $kodeLembaga)),
-            ],
+        $validated = $request->validate($this->validationRules($kodeLembaga));
 
-            'kode_klasifikasi' => 'required|string|max:100',
-            'nomor_surat_urut' => 'required|string|max:100',
-            'kode_lembaga_surat' => 'required|string|max:100',
-            'tahun_surat' => 'required|digits:4',
-            'tahun_anggaran' => 'required|integer|digits:4',
-            'tanggal_surat' => 'required|date',
-            'tempat_terbit' => 'required|string|max:255',
-            'pejabat_penerbit' => 'required|string|max:255',
+        $nomorParts = [
+            trim((string) $validated['kode_klasifikasi']),
+            trim((string) $validated['nomor_surat_urut']),
+            trim((string) $validated['kode_lembaga_surat']),
+            trim((string) $validated['tahun_surat']),
+        ];
+        $this->ensureUniqueNomor(implode('/', $nomorParts), $kodeLembaga);
 
-            'pegawai_ids' => 'required|array',
-            'pegawai_ids.*' => 'exists:pegawais,id',
+        $start = Carbon::parse($validated['tanggal_berangkat']);
+        $end = Carbon::parse($validated['tanggal_kembali']);
+        $lamaHari = (int) $end->diffInDays($start) + 1;
 
-            'dasar_surat' => 'required|string',
-            'maksud_tujuan' => 'required|string',
+        $payload = $this->buildPayload($validated, $nomorParts, $lamaHari);
 
-            'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan' => 'required|string|max:255',
-            'hari_pelaksanaan' => 'nullable|string|max:255',
-            'waktu_pelaksanaan' => 'nullable|string|max:255',
-            'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
+        DB::transaction(function () use ($payload, $kodeLembaga, $validated) {
+            $surat = new Sppd($payload);
+            $surat->kode_lembaga = $kodeLembaga;
+            $surat->jenis = Sppd::JENIS_KHUSUS;
+            $surat->status = Sppd::STATUS_BARU;
+            $surat->save();
 
-            'jenis_kendaraan' => 'required|string|max:255',
-            'kode_rekening' => 'nullable|string|max:255',
-            'instansi_tujuan' => 'nullable|string|max:255',
-            'keterangan' => 'nullable|string',
-        ]);
-
-        $start = Carbon::parse($request->tanggal_berangkat);
-        $end = Carbon::parse($request->tanggal_kembali);
-        $lama_hari = $end->diffInDays($start) + 1;
-
-        $data = $request->except(['pegawai_ids']);
-        $data['kode_lembaga'] = $kodeLembaga;
-        $data['jenis'] = 'khusus';
-        $data['lama_hari'] = $lama_hari;
-        $data['status'] = 'Baru';
-        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
-
-        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
-        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
-        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
-        $data['tahun_surat'] = trim($request->tahun_surat);
-        $data['nomor_surat'] = implode('/', [
-            $data['kode_klasifikasi'],
-            $data['nomor_surat_urut'],
-            $data['kode_lembaga_surat'],
-            $data['tahun_surat'],
-        ]);
-
-        $data['pegawai_id'] = $request->pegawai_ids[0];
-
-        $surat = Sppd::create($data);
-        $surat->pegawais()->attach($request->pegawai_ids);
+            $surat->pegawais()->sync($validated['pegawai_ids']);
+        });
 
         return redirect()->route('surat_tugas_khusus.index')
             ->with('success', 'Surat Tugas Khusus berhasil dibuat.');
@@ -263,65 +311,32 @@ class SuratTugasKhususController extends Controller
 
         $kodeLembaga = Auth::user()->kode_lembaga;
 
-        $request->validate([
-            'kop_khusus_id' => [
-                'required',
-                Rule::exists('kop_khusus', 'id')->where(fn ($query) => $query->where('kode_lembaga', $kodeLembaga)),
-            ],
-
-            'kode_klasifikasi' => 'required|string|max:100',
-            'nomor_surat_urut' => 'required|string|max:100',
-            'kode_lembaga_surat' => 'required|string|max:100',
-            'tahun_surat' => 'required|digits:4',
-            'tahun_anggaran' => 'required|integer|digits:4',
-            'tanggal_surat' => 'required|date',
-            'tempat_terbit' => 'required|string|max:255',
-            'pejabat_penerbit' => 'required|string|max:255',
-            'pegawai_ids' => 'required|array',
-            'pegawai_ids.*' => 'exists:pegawais,id',
-            'dasar_surat' => 'required|string',
-            'maksud_tujuan' => 'required|string',
-            'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan' => 'required|string|max:255',
-            'hari_pelaksanaan' => 'nullable|string|max:255',
-            'waktu_pelaksanaan' => 'nullable|string|max:255',
-            'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
-            'jenis_kendaraan' => 'required|string|max:255',
-            'kode_rekening' => 'nullable|string|max:255',
-            'instansi_tujuan' => 'nullable|string|max:255',
-            'keterangan' => 'nullable|string',
-        ]);
-
         $sppd = Sppd::where('id', $id)
             ->where('kode_lembaga', $kodeLembaga)
-            ->where('jenis', 'khusus')
+            ->where('jenis', Sppd::JENIS_KHUSUS)
             ->firstOrFail();
 
-        $start = Carbon::parse($request->tanggal_berangkat);
-        $end = Carbon::parse($request->tanggal_kembali);
-        $lama_hari = $end->diffInDays($start) + 1;
+        $validated = $request->validate($this->validationRules($kodeLembaga));
 
-        $data = $request->except(['pegawai_ids', '_token', '_method']);
-        $data['jenis'] = 'khusus';
-        $data['lama_hari'] = $lama_hari;
-        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
+        $nomorParts = [
+            trim((string) $validated['kode_klasifikasi']),
+            trim((string) $validated['nomor_surat_urut']),
+            trim((string) $validated['kode_lembaga_surat']),
+            trim((string) $validated['tahun_surat']),
+        ];
+        $this->ensureUniqueNomor(implode('/', $nomorParts), $kodeLembaga, $sppd->id);
 
-        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
-        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
-        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
-        $data['tahun_surat'] = trim($request->tahun_surat);
-        $data['nomor_surat'] = implode('/', [
-            $data['kode_klasifikasi'],
-            $data['nomor_surat_urut'],
-            $data['kode_lembaga_surat'],
-            $data['tahun_surat'],
-        ]);
+        $start = Carbon::parse($validated['tanggal_berangkat']);
+        $end = Carbon::parse($validated['tanggal_kembali']);
+        $lamaHari = (int) $end->diffInDays($start) + 1;
 
-        $data['pegawai_id'] = $request->pegawai_ids[0];
+        $payload = $this->buildPayload($validated, $nomorParts, $lamaHari);
 
-        $sppd->update($data);
-        $sppd->pegawais()->sync($request->pegawai_ids);
+        DB::transaction(function () use ($sppd, $payload, $validated) {
+            $sppd->fill($payload);
+            $sppd->save();
+            $sppd->pegawais()->sync($validated['pegawai_ids']);
+        });
 
         return redirect()->route('surat_tugas_khusus.index')
             ->with('success', 'Data Surat Tugas Khusus berhasil diperbarui.');
@@ -336,7 +351,10 @@ class SuratTugasKhususController extends Controller
             ->where('jenis', 'khusus')
             ->firstOrFail();
 
-        $sppd->delete();
+        DB::transaction(function () use ($sppd) {
+            $sppd->pegawais()->detach();
+            $sppd->delete();
+        });
 
         return redirect()->route('surat_tugas_khusus.index')
             ->with('success', 'Data Surat Tugas Khusus berhasil dihapus.');

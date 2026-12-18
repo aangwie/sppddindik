@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Aplikasi SPPD')</title>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Terapkan tema sebelum halaman dirender untuk menghindari flash
         (function () {
             try {
@@ -16,25 +16,26 @@
         })();
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5" integrity="sha384-7t++RelBZUKYuVklRj4VH35EUtPrDekGESbbngrE48HnxerJNvab7Fb1W+QhFvNa" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
     <style type="text/tailwindcss">
         @custom-variant dark (&:where(.dark, .dark *));
         @layer base {
             *, ::before, ::after { border-color: var(--color-gray-200); }
         }
     </style>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" integrity="sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.28" integrity="sha384-dBkkHCj71/ardnpAAutGl7bDkHoiAWtqr0+/eMoN90imydFo7Nb/eNmD/X6GvBzL" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
+    <script src="{{ asset('js/app.js') }}" defer></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.tailwindcss.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.4/css/responsive.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.tailwindcss.css" integrity="sha384-MuwrONsO+KOL4o7d/k+Nr5XEL5QWIvCms0gVtuGT3FhJUyWyZX6j1fc8qZYIlMTy" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.4/css/responsive.dataTables.css" integrity="sha384-inDoREwjvy5La3vgUWcIczhlGcfXAt1V1DsIU/yHRTbfL3W/HfMnReyF4xwS7S+x" crossorigin="anonymous">
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.js"></script>
-    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.tailwindcss.js"></script>
-    <script src="https://cdn.datatables.net/responsive/3.0.4/js/dataTables.responsive.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.js" integrity="sha384-psSvVXCvq5rKxaGCE/6++WaL+UPL386fLbcVoODJQQOf/3XrJWK16KQTO/kkFXGm" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.tailwindcss.js" integrity="sha384-V6wr6XDa6aP8S0UYafArTii37evyZeiz+RsBoqfn2Ix1xZ5NGXsuZk3Tc4HBYZ4F" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.4/js/dataTables.responsive.js" integrity="sha384-zAVoatBLtEAzOhdX4Xkli8AOOsRiPj+iFEsCh/BBYnKNHJCM/G8PNGupst4xx3Ft" crossorigin="anonymous" nonce="{{ $cspNonce ?? '' }}"></script>
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -403,7 +404,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         document.addEventListener('DOMContentLoaded', function () {
             if (!window.jQuery || !jQuery.fn.DataTable) return;
 

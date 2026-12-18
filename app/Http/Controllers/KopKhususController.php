@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\KopKhusus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class KopKhususController extends Controller
@@ -66,6 +67,8 @@ class KopKhususController extends Controller
             ->where('id', $id)
             ->firstOrFail();
 
+        Gate::authorize('view', $kopKhusus);
+
         return view('kop_khusus.edit', compact('kopKhusus'));
     }
 
@@ -76,6 +79,8 @@ class KopKhususController extends Controller
         $kopKhusus = KopKhusus::where('kode_lembaga', Auth::user()->kode_lembaga)
             ->where('id', $id)
             ->firstOrFail();
+
+        Gate::authorize('update', $kopKhusus);
 
         $validated = $request->validate([
             'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
@@ -108,6 +113,8 @@ class KopKhususController extends Controller
         $kopKhusus = KopKhusus::where('kode_lembaga', Auth::user()->kode_lembaga)
             ->where('id', $id)
             ->firstOrFail();
+
+        Gate::authorize('delete', $kopKhusus);
 
         if ($kopKhusus->logo && Storage::disk('public')->exists($kopKhusus->logo)) {
             Storage::disk('public')->delete($kopKhusus->logo);

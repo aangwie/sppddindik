@@ -101,9 +101,15 @@
 
                         <div class="col-span-1">
                             <label for="password" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Password <span class="text-red-500">*</span></label>
-                            <input type="password" name="password" id="password" required
-                                class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 placeholder:text-gray-400 dark:placeholder:text-slate-500 text-gray-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition @error('password') border-red-500 ring-red-200 @enderror" placeholder="Minimal 6 karakter">
+                            <input type="password" name="password" id="password" required minlength="10" autocomplete="new-password"
+                                class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 placeholder:text-gray-400 dark:placeholder:text-slate-500 text-gray-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition @error('password') border-red-500 ring-red-200 @enderror" placeholder="Minimal 10 karakter, kombinasi huruf & angka">
                             @error('password') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="col-span-1">
+                            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
+                            <input type="password" name="password_confirmation" id="password_confirmation" required minlength="10" autocomplete="new-password"
+                                class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 placeholder:text-gray-400 dark:placeholder:text-slate-500 text-gray-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition" placeholder="Ulangi password">
                         </div>
                     </div>
                 </div>

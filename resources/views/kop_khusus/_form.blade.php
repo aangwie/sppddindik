@@ -66,7 +66,7 @@
     </div>
 </form>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     (function () {
         var input = document.getElementById('logo-input');
         var preview = document.getElementById('logo-preview');

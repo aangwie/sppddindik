@@ -35,9 +35,8 @@
                             <div
                                 class="w-48 h-48 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center bg-gray-50 overflow-hidden relative">
                                 <img id="logo-preview"
-                                    src="{{ $pemda->logo ? asset('storage/' . $pemda->logo) : 'https://via.placeholder.com/150?text=No+Logo' }}"
-                                    class="object-contain h-full w-full p-2" alt="Logo Preview"
-                                    onerror="console.log('Gagal memuat: ' + this.src)">
+                                    src="{{ $pemda->logo ? asset('storage/' . $pemda->logo) : asset('images/logo-placeholder.svg') }}"
+                                    class="object-contain h-full w-full p-2" alt="Logo Preview">
 
                                 <div
                                     class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
@@ -45,9 +44,9 @@
                                 </div>
                             </div>
 
-                            <input type="file" name="logo" id="logo-input" accept="image/*"
+                            <input type="file" name="logo" id="logo-input" accept="image/jpeg,image/png"
                                 class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                onchange="previewImage(event)">
+                                data-image-preview="#logo-preview">
                         </div>
                         <p class="text-xs text-gray-500 mt-2 text-center">Klik gambar untuk mengubah.<br>Format: JPG/PNG,
                             Max: 2MB</p>
@@ -82,15 +81,6 @@
         </div>
     </div>
 
-    <script>
-        function previewImage(event) {
-            const reader = new FileReader();
-            reader.onload = function () {
-                const output = document.getElementById('logo-preview');
-                output.src = reader.result;
-            }
-            reader.readAsDataURL(event.target.files[0]);
-        }
-    </script>
+
 
 @endsection

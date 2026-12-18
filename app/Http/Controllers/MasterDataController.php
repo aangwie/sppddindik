@@ -23,8 +23,8 @@ class MasterDataController extends Controller
     // ==========================================
     public function storeJabatan(Request $request)
     {
-        $request->validate(['nama_jabatan' => 'required|string|max:255']);
-        Jabatan::create($request->all());
+        $validated = $request->validate(['nama_jabatan' => 'required|string|max:255']);
+        Jabatan::create(['nama_jabatan' => $validated['nama_jabatan']]);
         return redirect()->route('master.index')->with('success', 'Jabatan berhasil ditambahkan.');
     }
 
@@ -36,15 +36,15 @@ class MasterDataController extends Controller
 
     public function updateJabatan(Request $request, $id)
     {
-        $request->validate(['nama_jabatan' => 'required|string|max:255']);
+        $validated = $request->validate(['nama_jabatan' => 'required|string|max:255']);
         $jabatan = Jabatan::findOrFail($id);
-        $jabatan->update($request->all());
+        $jabatan->update(['nama_jabatan' => $validated['nama_jabatan']]);
         return redirect()->route('master.index')->with('success', 'Jabatan berhasil diperbarui.');
     }
 
     public function destroyJabatan($id)
     {
-        Jabatan::destroy($id);
+        Jabatan::findOrFail($id)->delete();
         return redirect()->route('master.index')->with('success', 'Jabatan berhasil dihapus.');
     }
 
@@ -53,8 +53,8 @@ class MasterDataController extends Controller
     // ==========================================
     public function storePangkat(Request $request)
     {
-        $request->validate(['nama_pangkat' => 'required|string|max:255']);
-        Pangkat::create($request->all());
+        $validated = $request->validate(['nama_pangkat' => 'required|string|max:255']);
+        Pangkat::create(['nama_pangkat' => $validated['nama_pangkat']]);
         return redirect()->route('master.index')->with('success', 'Pangkat berhasil ditambahkan.');
     }
 
@@ -66,15 +66,15 @@ class MasterDataController extends Controller
 
     public function updatePangkat(Request $request, $id)
     {
-        $request->validate(['nama_pangkat' => 'required|string|max:255']);
+        $validated = $request->validate(['nama_pangkat' => 'required|string|max:255']);
         $pangkat = Pangkat::findOrFail($id);
-        $pangkat->update($request->all());
+        $pangkat->update(['nama_pangkat' => $validated['nama_pangkat']]);
         return redirect()->route('master.index')->with('success', 'Pangkat berhasil diperbarui.');
     }
 
     public function destroyPangkat($id)
     {
-        Pangkat::destroy($id);
+        Pangkat::findOrFail($id)->delete();
         return redirect()->route('master.index')->with('success', 'Pangkat berhasil dihapus.');
     }
 
@@ -83,8 +83,8 @@ class MasterDataController extends Controller
     // ==========================================
     public function storeGolongan(Request $request)
     {
-        $request->validate(['nama_golongan' => 'required|string|max:255']);
-        Golongan::create($request->all());
+        $validated = $request->validate(['nama_golongan' => 'required|string|max:255']);
+        Golongan::create(['nama_golongan' => $validated['nama_golongan']]);
         return redirect()->route('master.index')->with('success', 'Golongan berhasil ditambahkan.');
     }
 
@@ -96,15 +96,15 @@ class MasterDataController extends Controller
 
     public function updateGolongan(Request $request, $id)
     {
-        $request->validate(['nama_golongan' => 'required|string|max:255']);
+        $validated = $request->validate(['nama_golongan' => 'required|string|max:255']);
         $golongan = Golongan::findOrFail($id);
-        $golongan->update($request->all());
+        $golongan->update(['nama_golongan' => $validated['nama_golongan']]);
         return redirect()->route('master.index')->with('success', 'Golongan berhasil diperbarui.');
     }
 
     public function destroyGolongan($id)
     {
-        Golongan::destroy($id);
+        Golongan::findOrFail($id)->delete();
         return redirect()->route('master.index')->with('success', 'Golongan berhasil dihapus.');
     }
 }

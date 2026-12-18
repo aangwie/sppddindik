@@ -3,22 +3,131 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\Sppd;
 use App\Models\Pegawai;
-use App\Models\lembaga;
+use App\Models\Lembaga;
 use App\Models\Pemda;
 use App\Models\DasarHukum;
-use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
 class SppdController extends Controller
 {
+    private function ensureRoleAllowed(): void
+    {
+        if (!in_array(Auth::user()->role, ['admin_lembaga', 'superadmin'], true)) {
+            abort(403);
+        }
+    }
+
+    private function validationRules(string $kodeLembaga): array
+    {
+        return [
+            // Identitas Surat
+            'kode_klasifikasi' => 'required|string|max:100',
+            'nomor_surat_urut' => 'required|string|max:100',
+            'kode_lembaga_surat' => 'required|string|max:100',
+            'tahun_surat' => 'required|digits:4',
+            'tahun_anggaran' => 'required|integer|digits:4',
+            'tanggal_surat' => 'required|date',
+            'tempat_terbit' => 'required|string|max:255',
+            'pejabat_penerbit' => 'required|string|max:255',
+
+            // Pegawai (hanya boleh dari lembaga yang sama)
+            'pegawai_ids' => 'required|array|min:1',
+            'pegawai_ids.*' => [
+                'integer',
+                Rule::exists('pegawais', 'id')->where(fn ($query) => $query->where('kode_lembaga', $kodeLembaga)),
+            ],
+
+            // Dasar & Tujuan
+            'dasar_surat' => 'required|string',
+            'maksud_tujuan' => 'required|string',
+
+            // Pelaksanaan
+            'asal_keberangkatan' => 'required|string|max:255',
+            'tempat_tujuan' => 'required|string|max:255',
+            'hari_pelaksanaan' => 'nullable|string|max:255',
+            'waktu_pelaksanaan' => 'nullable|string|max:255',
+            'tanggal_berangkat' => 'required|date',
+            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
+
+            // Lain-lain
+            'jenis_kendaraan' => 'required|string|max:255',
+            'kode_rekening' => 'nullable|string|max:255',
+            'instansi_tujuan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
+        ];
+    }
+
+    private function buildPayload(array $validated, array $nomorParts, int $lamaHari): array
+    {
+        return [
+            'nomor_surat' => implode('/', $nomorParts),
+            'kode_klasifikasi' => $nomorParts[0],
+            'nomor_surat_urut' => $nomorParts[1],
+            'kode_lembaga_surat' => $nomorParts[2],
+            'tahun_surat' => $nomorParts[3],
+            'tahun_anggaran' => (int) $validated['tahun_anggaran'],
+            'tanggal_surat' => $validated['tanggal_surat'],
+            'tempat_terbit' => $validated['tempat_terbit'],
+            'pejabat_penerbit' => $validated['pejabat_penerbit'],
+            'pegawai_id' => $validated['pegawai_ids'][0],
+            'maksud_tujuan' => $validated['maksud_tujuan'],
+            'dasar_surat' => $validated['dasar_surat'],
+            'instansi_tujuan' => $validated['instansi_tujuan'] ?? null,
+            'kode_rekening' => $validated['kode_rekening'] ?? null,
+            'keterangan' => $validated['keterangan'] ?? null,
+            'asal_keberangkatan' => $validated['asal_keberangkatan'],
+            'tempat_tujuan' => $validated['tempat_tujuan'],
+            'jenis_kendaraan' => $validated['jenis_kendaraan'],
+            'lama_hari' => $lamaHari,
+            'tanggal_berangkat' => $validated['tanggal_berangkat'],
+            'tanggal_kembali' => $validated['tanggal_kembali'],
+            'hari_pelaksanaan' => $validated['hari_pelaksanaan'] ?? null,
+            'waktu_pelaksanaan' => $validated['waktu_pelaksanaan'] ?? null,
+        ];
+    }
+
+    private function nomorParts(Request $request): array
+    {
+        return [
+            trim((string) $request->input('kode_klasifikasi')),
+            trim((string) $request->input('nomor_surat_urut')),
+            trim((string) $request->input('kode_lembaga_surat')),
+            trim((string) $request->input('tahun_surat')),
+        ];
+    }
+
+    private function ensureUniqueNomorSurat(string $nomor, string $kodeLembaga, string $jenis, ?int $ignoreId = null): void
+    {
+        $query = Sppd::where('kode_lembaga', $kodeLembaga)
+            ->where('jenis', $jenis)
+            ->where('nomor_surat', $nomor);
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        if ($query->exists()) {
+            throw ValidationException::withMessages([
+                'nomor_surat_urut' => 'Nomor surat sudah digunakan pada lembaga ini.',
+            ]);
+        }
+    }
+
     /**
      * Menampilkan daftar SPPD
      */
     public function index(Request $request)
     {
+        $this->ensureRoleAllowed();
+
         $user = Auth::user();
         $kodeLembaga = $user->kode_lembaga;
         $lembagaContext = null;
@@ -32,9 +141,11 @@ class SppdController extends Controller
             }
         }
 
-        $sppds = Sppd::with('pegawais')
+        $sppds = Sppd::with(['pegawais' => function ($query) use ($kodeLembaga) {
+                $query->where('pegawais.kode_lembaga', $kodeLembaga);
+            }])
             ->where('kode_lembaga', $kodeLembaga)
-            ->where('jenis', 'sppd')
+            ->where('jenis', Sppd::JENIS_SPPD)
             ->orderBy('id', 'desc')
             ->get();
 
@@ -50,6 +161,8 @@ class SppdController extends Controller
      */
     public function create(Request $request)
     {
+        $this->ensureRoleAllowed();
+
         $user = Auth::user();
         $kodeLembaga = $user->kode_lembaga;
         $lembagaContext = null;
@@ -116,88 +229,43 @@ class SppdController extends Controller
      */
     public function store(Request $request)
     {
+        $this->ensureRoleAllowed();
         $user = Auth::user();
 
-        // 1. VALIDASI DATA LENGKAP SESUAI FORM & DATABASE
-        $request->validate([
-            // Identitas Surat
-            'kode_klasifikasi' => 'required|string|max:100',
-            'nomor_surat_urut' => 'required|string|max:100',
-            'kode_lembaga_surat' => 'required|string|max:100',
-            'tahun_surat' => 'required|digits:4',
-            'tahun_anggaran' => 'required|integer|digits:4',
-            'tanggal_surat' => 'required|date',
-            'tempat_terbit' => 'required|string|max:255',
-            'pejabat_penerbit' => 'required|string|max:255',
-
-            // Pegawai (Array)
-            'pegawai_ids' => 'required|array',
-            'pegawai_ids.*' => 'exists:pegawais,id',
-
-            // Dasar & Tujuan
-            'dasar_surat' => 'required|string',
-            'maksud_tujuan' => 'required|string',
-
-            // Pelaksanaan
-            'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan' => 'required|string|max:255',
-            'hari_pelaksanaan' => 'nullable|string|max:255',
-            'waktu_pelaksanaan' => 'nullable|string|max:255',
-            'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
-
-            // Lain-lain
-            'jenis_kendaraan' => 'required|string|max:255',
-            'kode_rekening' => 'nullable|string|max:255',
-            'instansi_tujuan' => 'nullable|string|max:255',
-            'keterangan' => 'nullable|string',
-        ]);
-
-        // 2. Hitung Lama Hari
-        $start = Carbon::parse($request->tanggal_berangkat);
-        $end = Carbon::parse($request->tanggal_kembali);
-        $lama_hari = $end->diffInDays($start) + 1;
-
-        // 3. Siapkan Data untuk Disimpan
-        $data = $request->except(['pegawai_ids']); // Pisahkan array pegawai dari data utama
-
-        // Handle Kode Lembaga for Superadmin
-        if ($user->role === 'superadmin' && $request->has('kode_lembaga')) {
-            $data['kode_lembaga'] = $request->kode_lembaga;
+        if ($user->role === 'superadmin') {
+            $tenant = $request->validate([
+                'kode_lembaga' => 'required|string|exists:lembagas,kode_lembaga',
+            ]);
+            $kodeLembaga = $tenant['kode_lembaga'];
         } else {
-            $data['kode_lembaga'] = $user->kode_lembaga;
+            $kodeLembaga = $user->kode_lembaga;
+            abort_unless($kodeLembaga, 403);
         }
 
-        $data['lama_hari'] = $lama_hari;
-        $data['status'] = 'Baru';
-        $data['jenis'] = 'sppd';
-        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
+        $validated = $request->validate($this->validationRules($kodeLembaga));
+        $nomorParts = $this->nomorParts($request);
+        $nomorSurat = implode('/', $nomorParts);
 
-        // Susun nomor surat lengkap dari 4 bagian.
-        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
-        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
-        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
-        $data['tahun_surat'] = trim($request->tahun_surat);
-        $data['nomor_surat'] = implode('/', [
-            $data['kode_klasifikasi'],
-            $data['nomor_surat_urut'],
-            $data['kode_lembaga_surat'],
-            $data['tahun_surat'],
-        ]);
+        $this->ensureUniqueNomorSurat($nomorSurat, $kodeLembaga, Sppd::JENIS_SPPD);
 
-        // PENTING: Mengisi 'pegawai_id' (single) untuk memenuhi syarat database (Not Null)
-        // Kita ambil pegawai pertama dari pilihan sebagai perwakilan di tabel utama
-        $data['pegawai_id'] = $request->pegawai_ids[0];
+        $start = Carbon::parse($validated['tanggal_berangkat']);
+        $end = Carbon::parse($validated['tanggal_kembali']);
+        $lamaHari = (int) $end->diffInDays($start) + 1;
 
-        // 4. Simpan ke Database
-        $sppd = Sppd::create($data);
+        $payload = $this->buildPayload($validated, $nomorParts, $lamaHari);
 
-        // 5. Simpan Relasi Many-to-Many (Pivot Table)
-        $sppd->pegawais()->attach($request->pegawai_ids);
+        DB::transaction(function () use ($payload, $kodeLembaga, $validated) {
+            $sppd = new Sppd($payload);
+            $sppd->kode_lembaga = $kodeLembaga;
+            $sppd->jenis = Sppd::JENIS_SPPD;
+            $sppd->status = Sppd::STATUS_BARU;
+            $sppd->save();
 
-        // Redirect back with Kode Lembaga if superadmin
-        if ($user->role === 'superadmin' && $request->has('kode_lembaga')) {
-            return redirect()->route('sppd.index', ['kode_lembaga' => $request->kode_lembaga])->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
+            $sppd->pegawais()->sync($validated['pegawai_ids']);
+        });
+
+        if ($user->role === 'superadmin') {
+            return redirect()->route('sppd.index', ['kode_lembaga' => $kodeLembaga])->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
         }
 
         return redirect()->route('sppd.index')->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
@@ -208,17 +276,21 @@ class SppdController extends Controller
      */
     public function edit($id)
     {
+        $this->ensureRoleAllowed();
         $user = Auth::user();
 
-        $sppdQuery = Sppd::with('pegawais')->where('id', $id);
+        $sppd = Sppd::where('id', $id)->where('jenis', Sppd::JENIS_SPPD)->firstOrFail();
 
-        if ($user->role !== 'superadmin') {
-            $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
+        if ($user->role !== 'superadmin' && $sppd->kode_lembaga !== $user->kode_lembaga) {
+            abort(403);
         }
 
-        $sppd = $sppdQuery->firstOrFail();
+        Gate::authorize('view', $sppd);
 
-        // Determine context Kode Lembaga from the SPPD record itself
+        $sppd->load(['pegawais' => function ($query) use ($sppd) {
+            $query->where('pegawais.kode_lembaga', $sppd->kode_lembaga);
+        }]);
+
         $kodeLembaga = $sppd->kode_lembaga;
 
         $lembagaContext = null;
@@ -237,14 +309,11 @@ class SppdController extends Controller
                 })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%');
             })->get();
 
-        // Rentang 10 tahun ke belakang
         $currentYear = (int) date('Y');
         $tahunList = range($currentYear, $currentYear - 9);
 
-        // Tahun anggaran SPPD (fallback ke tahun tanggal_surat jika null)
         $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;
 
-        // Ambil Dasar Hukum untuk tahun anggaran tersebut
         $dasarHukumRecord = DasarHukum::where('kode_lembaga', $kodeLembaga)
             ->where('tahun_anggaran', $tahunAnggaran)
             ->first();
@@ -284,69 +353,36 @@ class SppdController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->ensureRoleAllowed();
         $user = Auth::user();
 
-        // 1. VALIDASI ULANG
-        $request->validate([
-            'kode_klasifikasi' => 'required|string|max:100',
-            'nomor_surat_urut' => 'required|string|max:100',
-            'kode_lembaga_surat' => 'required|string|max:100',
-            'tahun_surat' => 'required|digits:4',
-            'tahun_anggaran' => 'required|integer|digits:4',
-            'tanggal_surat' => 'required|date',
-            'tempat_terbit' => 'required|string|max:255',
-            'pejabat_penerbit' => 'required|string|max:255',
-            'pegawai_ids' => 'required|array',
-            'pegawai_ids.*' => 'exists:pegawais,id',
-            'dasar_surat' => 'required|string',
-            'maksud_tujuan' => 'required|string',
-            'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan' => 'required|string|max:255',
-            'hari_pelaksanaan' => 'nullable|string|max:255',
-            'waktu_pelaksanaan' => 'nullable|string|max:255',
-            'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
-            'jenis_kendaraan' => 'required|string|max:255',
-            'kode_rekening' => 'nullable|string|max:255',
-            'instansi_tujuan' => 'nullable|string|max:255',
-            'keterangan' => 'nullable|string',
-        ]);
-
-        $sppdQuery = Sppd::where('id', $id);
+        $sppdQuery = Sppd::where('id', $id)->where('jenis', Sppd::JENIS_SPPD);
         if ($user->role !== 'superadmin') {
             $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
         $sppd = $sppdQuery->firstOrFail();
 
-        // Hitung ulang lama hari
-        $start = Carbon::parse($request->tanggal_berangkat);
-        $end = Carbon::parse($request->tanggal_kembali);
-        $lama_hari = $end->diffInDays($start) + 1;
+        Gate::authorize('update', $sppd);
 
-        $data = $request->except(['pegawai_ids', '_token', '_method']);
-        $data['lama_hari'] = $lama_hari;
-        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
+        $kodeLembaga = $sppd->kode_lembaga;
+        $validated = $request->validate($this->validationRules($kodeLembaga));
 
-        // Susun ulang nomor surat lengkap dari 4 bagian.
-        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
-        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
-        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
-        $data['tahun_surat'] = trim($request->tahun_surat);
-        $data['nomor_surat'] = implode('/', [
-            $data['kode_klasifikasi'],
-            $data['nomor_surat_urut'],
-            $data['kode_lembaga_surat'],
-            $data['tahun_surat'],
-        ]);
+        $nomorParts = $this->nomorParts($request);
+        $nomorSurat = implode('/', $nomorParts);
+        $this->ensureUniqueNomorSurat($nomorSurat, $kodeLembaga, Sppd::JENIS_SPPD, $sppd->id);
 
-        // Update perwakilan pegawai_id di tabel utama
-        $data['pegawai_id'] = $request->pegawai_ids[0];
+        $start = Carbon::parse($validated['tanggal_berangkat']);
+        $end = Carbon::parse($validated['tanggal_kembali']);
+        $lamaHari = (int) $end->diffInDays($start) + 1;
 
-        // 2. Update Data Utama
-        $sppd->update($data);
+        $payload = $this->buildPayload($validated, $nomorParts, $lamaHari);
 
-        // 3. Sinkronisasi Relasi Pegawai
-        $sppd->pegawais()->sync($request->pegawai_ids);
+        // Hanya kolom yang ada di $fillable yang diisi. kode_lembaga, jenis, dan status tidak dapat diubah dari request.
+        DB::transaction(function () use ($sppd, $payload, $validated) {
+            $sppd->fill($payload);
+            $sppd->save();
+            $sppd->pegawais()->sync($validated['pegawai_ids']);
+        });
 
         if ($user->role === 'superadmin') {
             return redirect()->route('sppd.index', ['kode_lembaga' => $sppd->kode_lembaga])->with('success', 'Data SPPD berhasil diperbarui.');
@@ -360,16 +396,23 @@ class SppdController extends Controller
      */
     public function destroy($id)
     {
+        $this->ensureRoleAllowed();
         $user = Auth::user();
 
-        $sppdQuery = Sppd::where('id', $id);
+        $sppdQuery = Sppd::where('id', $id)->where('jenis', Sppd::JENIS_SPPD);
         if ($user->role !== 'superadmin') {
             $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
         $sppd = $sppdQuery->firstOrFail();
 
+        Gate::authorize('delete', $sppd);
+
         $kodeLembaga = $sppd->kode_lembaga;
-        $sppd->delete();
+
+        DB::transaction(function () use ($sppd) {
+            $sppd->pegawais()->detach();
+            $sppd->delete();
+        });
 
         if ($user->role === 'superadmin') {
             return redirect()->route('sppd.index', ['kode_lembaga' => $kodeLembaga])->with('success', 'Data SPPD berhasil dihapus.');
@@ -383,16 +426,25 @@ class SppdController extends Controller
      */
     public function print($id)
     {
+        $this->ensureRoleAllowed();
         $user = Auth::user();
 
-        $sppdQuery = Sppd::with(['pegawais.jabatan', 'pegawais.pangkat', 'pegawais.golongan'])->where('id', $id);
+        $sppdQuery = Sppd::where('id', $id)->where('jenis', Sppd::JENIS_SPPD);
 
         if ($user->role !== 'superadmin') {
             $sppdQuery->where('kode_lembaga', $user->kode_lembaga);
         }
 
         $sppd = $sppdQuery->firstOrFail();
+
+        Gate::authorize('print', $sppd);
+
         $kodeLembaga = $sppd->kode_lembaga;
+
+        $sppd->load(['pegawais' => function ($query) use ($kodeLembaga) {
+            $query->where('pegawais.kode_lembaga', $kodeLembaga)
+                ->with(['jabatan', 'pangkat', 'golongan']);
+        }]);
 
         $lembaga = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
         $pemda = Pemda::first();

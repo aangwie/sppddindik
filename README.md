@@ -14,7 +14,8 @@ Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Lembaga) dan dilengkap
 * **Superadmin:** Mengelola Master Data (Jabatan, Golongan), Data Lembaga, Pengaturan SMTP, dan Update Aplikasi.
 * **Admin Lembaga:** Mengelola Data Pegawai, Membuat SPPD, dan Cetak Laporan khusus lembagnya sendiri.
 * **Fitur Lupa Password:** Reset password via Email (SMTP Dinamis).
-* **Enkripsi:** Password terenkripsi menggunakan Bcrypt.
+* **Enkripsi:** Password terenkripsi menggunakan Bcrypt; kredensial SMTP dan token sensitif dienkripsi at-rest.
+* **Perlindungan Keamanan:** Rate limiting login/reset password, token reset password ter-hash & kedaluwarsa, header keamanan (CSP, HSTS, X-Frame-Options), isolasi data antar lembaga, dan validasi input ketat.
 
 ### 🏢 Manajemen Data
 * **Master Data:** Jabatan, Pangkat/Golongan (Terpusat).
@@ -31,8 +32,8 @@ Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Lembaga) dan dilengkap
 * **Tanda Tangan Dinamis:** Menyesuaikan pejabat penandatangan (Kepala Lembaga/Plt/An.).
 
 ### ⚙️ Utilitas Sistem
-* **One-Click Updater:** Update aplikasi langsung dari repository GitHub tanpa terminal (OTA Update).
-* **SMTP Setting UI:** Konfigurasi email server langsung dari dashboard tanpa edit `.env`.
+* **Tools Pemeliharaan:** Bersihkan cache/config dan jalankan migrasi dari dashboard dengan konfirmasi password superadmin. Pembaruan kode aplikasi dilakukan melalui proses deployment terkontrol (SSH/CI-CD).
+* **SMTP Setting UI:** Konfigurasi email server langsung dari dashboard tanpa edit `.env` (password tidak pernah ditampilkan kembali).
 
 ---
 
@@ -91,11 +92,20 @@ php artisan key:generate
 php artisan storage:link
 ```
 ### 5. Migrasi & Seeder (PENTING)
-Jalankan perintah ini untuk membuat tabel dan mengisi data awal (Akun Superadmin & Master Data):
+Jalankan migrasi terlebih dahulu:
 ```bash
-php artisan migrate --seed
+php artisan migrate
 ```
-Note: Pastikan Anda menjalankan seeder agar Master Data Jabatan & Golongan terisi.
+Untuk membuat akun superadmin awal tanpa menaruh kredensial di source code, set variabel berikut di `.env`:
+```bash
+SEED_SUPERADMIN_EMAIL=admin@domain-anda.go.id
+SEED_SUPERADMIN_PASSWORD=gunakan-password-kuat-minimal-10-karakter
+```
+Lalu jalankan:
+```bash
+php artisan db:seed
+```
+Pengaturan SMTP dapat diisi melalui menu **Pengaturan Email** setelah login, atau melalui variabel `MAIL_*` di `.env`.
 
 ### 6. Jalankan Aplikasi
 ```bash
@@ -110,19 +120,7 @@ Untuk hosting tanpa akses terminal (Shared Hosting), disarankan menggunakan stru
 2. Folder `public_html`: Pindahkan isi folder `public` dari project ke sini.
 3. Edit `index.php`: Sesuaikan path require di `public_html/index.php` agar mengarah ke folder `laravel_sppd`.
 
-### Fitur Auto-Update (Git)
-Agar fitur update di dashboard berfungsi:
-1. Pastikan folder project memiliki folder `.git`.
-2. Pastikan server hosting memiliki akses ke GitHub (via Token/SSH).
-3. Konfigurasikan Token GitHub (PAT) jika repository bersifat Private.
----
-### 👤 Akun Default (Seeder)
-Jika menggunakan DatabaseSeeder bawaan, berikut adalah akun default untuk login:
-1. Superadmin
-- **Email:**  `superadmin@sppd.com` (atau sesuai seeder Anda)
-- **Password:** `password`
-2. Admin Lembaga
-- **Email:** `admin@lembaga.com`
-- **Password:** `password`
+### Pembaruan Aplikasi
+Pembaruan kode dilakukan melalui terminal/SSH server atau pipeline CI/CD, bukan melalui endpoint web. Jalankan `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, dan `php artisan optimize` sesuai prosedur deployment Anda.
 ---
 ### Developed with ❤️ using Laravel

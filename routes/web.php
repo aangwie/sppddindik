@@ -26,13 +26,13 @@ Route::get('/', function () {
 // Group GUEST
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,1');
     Route::get('forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:3,1')->name('password.email');
     Route::get('reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-    Route::post('reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
+    Route::post('reset-password', [ForgotPasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
 });
 
 // Group AUTH
@@ -49,7 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/kode-surat', [KodeSuratController::class, 'update'])->name('kode_surat.update');
 
     // MENU SPPD
-    Route::resource('sppd', SppdController::class);
+    Route::resource('sppd', SppdController::class)->except(['show']);
     Route::get('/sppd/{id}/print', [SppdController::class, 'print'])->name('sppd.print');
 
     // MENU SURAT TUGAS KHUSUS (sisi non admin / admin lembaga)
@@ -69,7 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/kop-khusus/{id}', [KopKhususController::class, 'update'])->name('kop_khusus.update');
     Route::delete('/kop-khusus/{id}', [KopKhususController::class, 'destroy'])->name('kop_khusus.destroy');
 
-    Route::resource('pegawai', PegawaiController::class);
+    Route::resource('pegawai', PegawaiController::class)->except(['show']);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // MENU DASAR HUKUM (Accessible by both admin_lembaga and superadmin)
@@ -95,12 +95,7 @@ Route::middleware('auth')->group(function () {
 
         // MENU UPDATE APLIKASI
         Route::get('/update-aplikasi', [AppUpdateController::class, 'index'])->name('app.update.index');
-        Route::post('/update-aplikasi', [AppUpdateController::class, 'update'])->name('app.update.process');
-        Route::post('/update-aplikasi/save-token', [AppUpdateController::class, 'saveToken'])->name('app.update.saveToken');
-        Route::post('/update-aplikasi/clear-config', [AppUpdateController::class, 'clearConfig'])->name('app.update.clearConfig');
-        Route::post('/update-aplikasi/clear-cache', [AppUpdateController::class, 'clearCache'])->name('app.update.clearCache');
-        Route::post('/update-aplikasi/run-migration', [AppUpdateController::class, 'runMigration'])->name('app.update.runMigration');
-        Route::post('/update-aplikasi/symlink-storage', [AppUpdateController::class, 'symlinkStorage'])->name('app.update.symlinkStorage');
+        Route::post('/update-aplikasi/maintenance', [AppUpdateController::class, 'maintenance'])->name('app.update.maintenance');
 
         // PROFIL SUPERADMIN (Ganti Password)
         Route::get('/superadmin/profile', [SuperadminProfileController::class, 'edit'])->name('superadmin.profile');

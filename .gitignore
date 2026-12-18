@@ -21,3 +21,10 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Database dump / backup berisi data sensitif tidak boleh masuk repositori
+*.sql
+*.sql.gz
+database/backups/
+storage/app/backups/
+

@@ -67,6 +67,16 @@ class DasarHukumController extends Controller
             'tahun' => 'nullable|integer',
         ]);
 
+        $user = Auth::user();
+
+        if ($user->role !== 'superadmin') {
+            abort_unless(
+                $user->role === 'admin_lembaga' && $user->kode_lembaga === $request->kode_lembaga,
+                403,
+                'Anda tidak memiliki akses ke lembaga lain.'
+            );
+        }
+
         $lembaga = Lembaga::where('kode_lembaga', $request->kode_lembaga)->first();
 
         if (!$lembaga) {

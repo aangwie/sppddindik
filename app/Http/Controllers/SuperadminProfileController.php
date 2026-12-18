@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Support\PasswordPolicy;
+use App\Support\SessionSecurity;
 
 class SuperadminProfileController extends Controller
 {
@@ -19,21 +21,17 @@ class SuperadminProfileController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|min:6|confirmed', // 'confirmed' menuntut adanya input 'password_confirmation'
+            'current_password' => 'required|current_password',
+            'password' => ['required', 'confirmed', PasswordPolicy::rule()],
         ]);
 
         $user = Auth::user();
 
-        // 1. Cek apakah password lama benar?
-        if (!Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'Password lama yang Anda masukkan salah.']);
-        }
+        $user->forceFill([
+            'password' => Hash::make($request->password),
+        ])->save();
 
-        // 2. Update Password Baru
-        User::where('id', $user->id)->update([
-            'password' => Hash::make($request->password)
-        ]);
+        SessionSecurity::invalidateOtherSessions($user, $request->session()->getId());
 
         return back()->with('success', 'Password berhasil diperbarui!');
     }
