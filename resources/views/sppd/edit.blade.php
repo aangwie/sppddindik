@@ -86,10 +86,8 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
-                        <input type="text" name="nomor_surat" value="{{ old('nomor_surat', $sppd->nomor_surat) }}" required
-                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    <div class="md:col-span-2">
+                        @include('sppd.partials.nomor_surat', ['theme' => 'orange'])
                     </div>
 
                     <div>
@@ -283,6 +281,32 @@
                 allowClear: true,
                 width: '100%'
             });
+
+            $('.select2-klasifikasi').select2({
+                placeholder: "Pilih atau ketik kode klasifikasi...",
+                allowClear: true,
+                width: '100%',
+                tags: true,
+                createTag: function (params) {
+                    var term = $.trim(params.term);
+                    if (term === '') return null;
+                    return { id: term, text: term + ' (Kustom)', newTag: true };
+                }
+            });
+
+            function updateNomorSuratPreview() {
+                var parts = [
+                    $('#kode_klasifikasi').val(),
+                    $('#nomor_surat_urut').val(),
+                    $('#kode_lembaga_surat').val(),
+                    $('#tahun_surat').val()
+                ];
+                $('#nomor-surat-preview').text(parts.join('/'));
+            }
+
+            $('#kode_klasifikasi').on('change', updateNomorSuratPreview);
+            $('.nomor-surat-part').on('input', updateNomorSuratPreview);
+            updateNomorSuratPreview();
         });
     </script>
 

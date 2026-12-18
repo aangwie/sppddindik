@@ -96,6 +96,8 @@ class SppdController extends Controller
             $dasarHukumList = $lembaga->dasar_hukum;
         }
 
+        $kodeKlasifikasiList = config('kode_klasifikasi', []);
+
         return view('sppd.create', compact(
             'pegawais',
             'pejabats',
@@ -103,7 +105,8 @@ class SppdController extends Controller
             'lembagaContext',
             'tahunAnggaran',
             'tahunList',
-            'dasarHukumList'
+            'dasarHukumList',
+            'kodeKlasifikasiList'
         ));
     }
 
@@ -117,7 +120,10 @@ class SppdController extends Controller
         // 1. VALIDASI DATA LENGKAP SESUAI FORM & DATABASE
         $request->validate([
             // Identitas Surat
-            'nomor_surat' => 'required|string|max:255',
+            'kode_klasifikasi' => 'required|string|max:100',
+            'nomor_surat_urut' => 'required|string|max:100',
+            'kode_lembaga_surat' => 'required|string|max:100',
+            'tahun_surat' => 'required|digits:4',
             'tahun_anggaran' => 'required|integer|digits:4',
             'tanggal_surat' => 'required|date',
             'tempat_terbit' => 'required|string|max:255',
@@ -164,6 +170,18 @@ class SppdController extends Controller
         $data['lama_hari'] = $lama_hari;
         $data['status'] = 'Baru';
         $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
+
+        // Susun nomor surat lengkap dari 4 bagian.
+        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
+        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
+        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
+        $data['tahun_surat'] = trim($request->tahun_surat);
+        $data['nomor_surat'] = implode('/', [
+            $data['kode_klasifikasi'],
+            $data['nomor_surat_urut'],
+            $data['kode_lembaga_surat'],
+            $data['tahun_surat'],
+        ]);
 
         // PENTING: Mengisi 'pegawai_id' (single) untuk memenuhi syarat database (Not Null)
         // Kita ambil pegawai pertama dari pilihan sebagai perwakilan di tabel utama
@@ -236,6 +254,15 @@ class SppdController extends Controller
             $dasarHukumList = $lembaga->dasar_hukum;
         }
 
+        $parsedNomor = $this->parseNomorSurat($sppd->nomor_surat);
+        $nomorParts = [
+            'kode_klasifikasi' => $sppd->kode_klasifikasi ?: ($parsedNomor['kode_klasifikasi'] ?: '800.1.11.1'),
+            'nomor_surat_urut' => $sppd->nomor_surat_urut ?: $parsedNomor['nomor_surat_urut'],
+            'kode_lembaga_surat' => $sppd->kode_lembaga_surat ?: $parsedNomor['kode_lembaga_surat'],
+            'tahun_surat' => $sppd->tahun_surat ?: ($parsedNomor['tahun_surat'] ?: date('Y')),
+        ];
+        $kodeKlasifikasiList = config('kode_klasifikasi', []);
+
         return view('sppd.edit', compact(
             'sppd',
             'pegawais',
@@ -244,7 +271,9 @@ class SppdController extends Controller
             'lembagaContext',
             'tahunAnggaran',
             'tahunList',
-            'dasarHukumList'
+            'dasarHukumList',
+            'nomorParts',
+            'kodeKlasifikasiList'
         ));
     }
 
@@ -257,7 +286,10 @@ class SppdController extends Controller
 
         // 1. VALIDASI ULANG
         $request->validate([
-            'nomor_surat' => 'required|string|max:255',
+            'kode_klasifikasi' => 'required|string|max:100',
+            'nomor_surat_urut' => 'required|string|max:100',
+            'kode_lembaga_surat' => 'required|string|max:100',
+            'tahun_surat' => 'required|digits:4',
             'tahun_anggaran' => 'required|integer|digits:4',
             'tanggal_surat' => 'required|date',
             'tempat_terbit' => 'required|string|max:255',
@@ -292,6 +324,18 @@ class SppdController extends Controller
         $data = $request->except(['pegawai_ids', '_token', '_method']);
         $data['lama_hari'] = $lama_hari;
         $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
+
+        // Susun ulang nomor surat lengkap dari 4 bagian.
+        $data['kode_klasifikasi'] = trim($request->kode_klasifikasi);
+        $data['nomor_surat_urut'] = trim($request->nomor_surat_urut);
+        $data['kode_lembaga_surat'] = trim($request->kode_lembaga_surat);
+        $data['tahun_surat'] = trim($request->tahun_surat);
+        $data['nomor_surat'] = implode('/', [
+            $data['kode_klasifikasi'],
+            $data['nomor_surat_urut'],
+            $data['kode_lembaga_surat'],
+            $data['tahun_surat'],
+        ]);
 
         // Update perwakilan pegawai_id di tabel utama
         $data['pegawai_id'] = $request->pegawai_ids[0];
@@ -402,5 +446,40 @@ class SppdController extends Controller
         $pdf->setPaper($customPaper, 'portrait');
 
         return $pdf->stream('SPPD_' . str_replace('/', '_', $sppd->nomor_surat) . '.pdf');
+    }
+
+    /**
+     * Pisahkan nomor surat lama (format kode/nomor/kode lembaga/tahun).
+     */
+    private function parseNomorSurat(?string $nomorSurat): array
+    {
+        $parts = array_map('trim', explode('/', (string) $nomorSurat));
+
+        if (count($parts) >= 4) {
+            $tahun = array_pop($parts);
+
+            return [
+                'kode_klasifikasi' => array_shift($parts),
+                'nomor_surat_urut' => array_shift($parts),
+                'kode_lembaga_surat' => implode('/', $parts),
+                'tahun_surat' => preg_match('/^\d{4}$/', $tahun) ? $tahun : '',
+            ];
+        }
+
+        if (count($parts) === 3) {
+            return [
+                'kode_klasifikasi' => $parts[0],
+                'nomor_surat_urut' => $parts[1],
+                'kode_lembaga_surat' => $parts[2],
+                'tahun_surat' => '',
+            ];
+        }
+
+        return [
+            'kode_klasifikasi' => '',
+            'nomor_surat_urut' => '',
+            'kode_lembaga_surat' => '',
+            'tahun_surat' => '',
+        ];
     }
 }
