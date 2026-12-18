@@ -280,6 +280,7 @@
                 @if($lembaga->lokasi_lembaga)
                     <br>{{ $lembaga->lokasi_lembaga }}
                 @endif
+                <br>{{ $jabatan_kepegawaian_pejabat }}
                 <br><br><br><br>
                 <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
                 {{ $pangkat_pejabat }}<br>
@@ -442,6 +443,7 @@
                         @if($lembaga->lokasi_lembaga)
                             <br/>{{ $lembaga->lokasi_lembaga }}
                         @endif
+                        <br/>{{ $jabatan_kepegawaian_pejabat }}
                         <br/><!--{{ $lembaga->nama_lembaga }}-->
                     </p>
                     <br><br><br><br>

@@ -33,4 +33,9 @@ class Sppd extends Model
     {
         return $this->belongsTo(Lembaga::class, 'kode_lembaga', 'kode_lembaga');
     }
+
+    public function kopKhusus()
+    {
+        return $this->belongsTo(KopKhusus::class, 'kop_khusus_id');
+    }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\AppUpdateController;
 use App\Http\Controllers\SuperadminProfileController;
 use App\Http\Controllers\DasarHukumController;
 use App\Http\Controllers\SuratTugasKhususController;
+use App\Http\Controllers\KopKhususController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -53,6 +54,20 @@ Route::middleware('auth')->group(function () {
 
     // MENU SURAT TUGAS KHUSUS (sisi non admin / admin lembaga)
     Route::get('/surat-tugas-khusus', [SuratTugasKhususController::class, 'index'])->name('surat_tugas_khusus.index');
+    Route::get('/surat-tugas-khusus/create', [SuratTugasKhususController::class, 'create'])->name('surat_tugas_khusus.create');
+    Route::post('/surat-tugas-khusus', [SuratTugasKhususController::class, 'store'])->name('surat_tugas_khusus.store');
+    Route::get('/surat-tugas-khusus/{id}/edit', [SuratTugasKhususController::class, 'edit'])->name('surat_tugas_khusus.edit');
+    Route::put('/surat-tugas-khusus/{id}', [SuratTugasKhususController::class, 'update'])->name('surat_tugas_khusus.update');
+    Route::delete('/surat-tugas-khusus/{id}', [SuratTugasKhususController::class, 'destroy'])->name('surat_tugas_khusus.destroy');
+    Route::get('/surat-tugas-khusus/{id}/print', [SuratTugasKhususController::class, 'print'])->name('surat_tugas_khusus.print');
+
+    // MENU KOP KHUSUS (sisi non admin / admin lembaga)
+    Route::get('/kop-khusus', [KopKhususController::class, 'index'])->name('kop_khusus.index');
+    Route::get('/kop-khusus/create', [KopKhususController::class, 'create'])->name('kop_khusus.create');
+    Route::post('/kop-khusus', [KopKhususController::class, 'store'])->name('kop_khusus.store');
+    Route::get('/kop-khusus/{id}/edit', [KopKhususController::class, 'edit'])->name('kop_khusus.edit');
+    Route::put('/kop-khusus/{id}', [KopKhususController::class, 'update'])->name('kop_khusus.update');
+    Route::delete('/kop-khusus/{id}', [KopKhususController::class, 'destroy'])->name('kop_khusus.destroy');
 
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

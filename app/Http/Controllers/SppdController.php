@@ -34,6 +34,7 @@ class SppdController extends Controller
 
         $sppds = Sppd::with('pegawais')
             ->where('kode_lembaga', $kodeLembaga)
+            ->where('jenis', 'sppd')
             ->orderBy('id', 'desc')
             ->get();
 
@@ -169,6 +170,7 @@ class SppdController extends Controller
 
         $data['lama_hari'] = $lama_hari;
         $data['status'] = 'Baru';
+        $data['jenis'] = 'sppd';
         $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
 
         // Susun nomor surat lengkap dari 4 bagian.
@@ -414,6 +416,7 @@ class SppdController extends Controller
 
         $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Lembaga') : 'Kepala Lembaga';
         $pangkat_pejabat = $data_pejabat ? ($data_pejabat->pangkat->nama_pangkat ?? '-') : '-';
+        $jabatan_kepegawaian_pejabat = $data_pejabat ? ($data_pejabat->jabatan_kepegawaian ?: '-') : '-';
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
 
         // Logic Dasar Hukum berdasarkan Tahun Anggaran SPPD
@@ -437,6 +440,7 @@ class SppdController extends Controller
             'pemda',
             'pejabat',
             'pangkat_pejabat',
+            'jabatan_kepegawaian_pejabat',
             'nip_pejabat',
             'logo_base64',
             'defaultDasar'

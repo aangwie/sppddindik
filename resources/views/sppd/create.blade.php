@@ -259,18 +259,6 @@
                 width: '100%'
             });
 
-            $('.select2-klasifikasi').select2({
-                placeholder: "Pilih atau ketik kode klasifikasi...",
-                allowClear: true,
-                width: '100%',
-                tags: true,
-                createTag: function (params) {
-                    var term = $.trim(params.term);
-                    if (term === '') return null;
-                    return { id: term, text: term + ' (Kustom)', newTag: true };
-                }
-            });
-
             function updateNomorSuratPreview() {
                 var parts = [
                     $('#kode_klasifikasi').val(),
