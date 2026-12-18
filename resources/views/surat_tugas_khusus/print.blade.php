@@ -13,18 +13,19 @@
 
         .container {
             width: 100%;
-            padding: 20px 10px;
+            padding: 20px 10px 50px;
         }
 
         .kop-table {
             width: 100%;
-            border-bottom: 3px double #000;
             margin-bottom: 15px;
         }
 
         .kop-logo {
             width: 80px;
             height: auto;
+            display: block;
+            margin: 0 auto 6px auto;
         }
 
         .kop-pemda {
@@ -41,10 +42,15 @@
             text-align: center;
         }
 
-        .kop-alamat {
-            font-size: 10pt;
+        .kop-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            font-size: 10px;
+            color: #006994;
             text-align: center;
-            font-style: italic;
+            padding: 6px 10px;
         }
 
         .table-data {
@@ -109,19 +115,15 @@
     <div class="container">
         <table class="kop-table">
             <tr>
-                <td width="15%" align="center">
+                <td align="center">
                     @if($logo_base64)
                         <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
                     @endif
-                </td>
-                <td align="center">
                     @if($kopKhusus)
                         <div class="kop-lembaga">{{ $kopKhusus->nama_lembaga }}</div>
-                        <div class="kop-alamat">{!! nl2br(e($kopKhusus->alamat_lembaga)) !!}</div>
                     @else
                         <div class="kop-pemda">{{ $pemda->nama_pemda ?? '' }}</div>
                         <div class="kop-lembaga">{{ $lembaga->nama_lembaga ?? '' }}</div>
-                        <div class="kop-alamat">{{ $lembaga->alamat_lembaga ?? '' }}</div>
                     @endif
                 </td>
             </tr>
@@ -230,6 +232,14 @@
             </div>
             <div style="clear: both;"></div>
         </div>
+    </div>
+
+    <div class="kop-footer">
+        @if($kopKhusus)
+            {!! nl2br(e($kopKhusus->alamat_lembaga)) !!}
+        @else
+            {{ $lembaga->alamat_lembaga ?? '' }}
+        @endif
     </div>
 
 </body>
