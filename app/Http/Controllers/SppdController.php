@@ -416,8 +416,11 @@ class SppdController extends Controller
 
         $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Lembaga') : 'Kepala Lembaga';
         $pangkat_pejabat = $data_pejabat ? ($data_pejabat->pangkat->nama_pangkat ?? '-') : '-';
-        $jabatan_kepegawaian_pejabat = $data_pejabat ? ($data_pejabat->jabatan_kepegawaian ?: '-') : '-';
+        $jabatan_kepegawaian_pejabat = $data_pejabat ? ($data_pejabat->jabatan_kepegawaian ?? '') : '';
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
+        if ($nip_pejabat === null || $nip_pejabat === '' || $nip_pejabat === 0 || $nip_pejabat === '0') {
+            $nip_pejabat = '-';
+        }
 
         // Logic Dasar Hukum berdasarkan Tahun Anggaran SPPD
         $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;

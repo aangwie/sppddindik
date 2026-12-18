@@ -235,7 +235,7 @@
                                         <tr>
                                             <td>NIP</td>
                                             <td>:</td>
-                                            <td>{{ $pgw->nip }}</td>
+                                            <td>{{ ($pgw->nip === null || $pgw->nip === '' || $pgw->nip === 0 || $pgw->nip === '0') ? '-' : $pgw->nip }}</td>
                                         </tr>
                                         <tr>
                                             <td>Pangkat/Golongan</td>
@@ -280,7 +280,9 @@
                 @if($lembaga->lokasi_lembaga)
                     <br>{{ $lembaga->lokasi_lembaga }}
                 @endif
-                <br>{{ $jabatan_kepegawaian_pejabat }}
+                @if($jabatan_kepegawaian_pejabat !== '')
+                    <br>{{ $jabatan_kepegawaian_pejabat }}
+                @endif
                 <br><br><br><br>
                 <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
                 {{ $pangkat_pejabat }}<br>
@@ -338,7 +340,7 @@
                                 <td>{{ $pgw->nama_pegawai }}</td>
                             </tr>
                             <tr>
-                                <td><br>{{ $pgw->nip }}</td>
+                                <td><br>{{ ($pgw->nip === null || $pgw->nip === '' || $pgw->nip === 0 || $pgw->nip === '0') ? '-' : $pgw->nip }}</td>
                             </tr>
                         </table>
                     </td>
@@ -443,7 +445,9 @@
                         @if($lembaga->lokasi_lembaga)
                             <br/>{{ $lembaga->lokasi_lembaga }}
                         @endif
-                        <br/>{{ $jabatan_kepegawaian_pejabat }}
+                        @if($jabatan_kepegawaian_pejabat !== '')
+                            <br/>{{ $jabatan_kepegawaian_pejabat }}
+                        @endif
                         <br/><!--{{ $lembaga->nama_lembaga }}-->
                     </p>
                     <br><br><br><br>
@@ -782,7 +786,7 @@
                     <div style="margin-bottom: 20px;">
                         <br><br>
                         <strong class="text-underline">{{ $pgw->nama_pegawai }}</strong><br>
-                        NIP. {{ $pgw->nip ?? '-' }}
+                        NIP. {{ ($pgw->nip === null || $pgw->nip === '' || $pgw->nip === 0 || $pgw->nip === '0') ? '-' : $pgw->nip }}
                     </div>
                 </div>
                 <div style="clear: both;"></div>

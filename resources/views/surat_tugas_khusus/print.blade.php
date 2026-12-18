@@ -179,7 +179,12 @@
                                         <tr>
                                             <td>NIP</td>
                                             <td>:</td>
-                                            <td>{{ $pgw->nip }}</td>
+                                            <td>
+                                                @php
+                                                    $nipPegawai = ($pgw->nip === null || $pgw->nip === '' || $pgw->nip === 0 || $pgw->nip === '0') ? '-' : $pgw->nip;
+                                                @endphp
+                                                {{ $nipPegawai }}
+                                            </td>
                                         </tr>
                                         <tr>
                                             <td>Pangkat/Golongan</td>
@@ -224,7 +229,9 @@
                 @if($lembaga->lokasi_lembaga)
                     <br>{{ $lembaga->lokasi_lembaga }}
                 @endif
-                <br>{{ $jabatan_kepegawaian_pejabat }}
+                @if($jabatan_kepegawaian_pejabat !== '')
+                    <br>{{ $jabatan_kepegawaian_pejabat }}
+                @endif
                 <br><br><br><br>
                 <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
                 {{ $pangkat_pejabat }}<br>
