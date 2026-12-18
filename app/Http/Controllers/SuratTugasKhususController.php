@@ -69,8 +69,12 @@ class SuratTugasKhususController extends Controller
         $pejabats = Pegawai::where('kode_lembaga', $kodeLembaga)
             ->where(function ($query) {
                 $query->whereHas('jabatan', function ($jabatanQuery) {
-                    $jabatanQuery->where('nama_jabatan', 'LIKE', '%Kepala%');
-                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%');
+                    $jabatanQuery->where(function ($q) {
+                        $q->where('nama_jabatan', 'LIKE', '%Kepala%')
+                            ->orWhere('nama_jabatan', 'LIKE', '%Sekretaris%');
+                    });
+                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%')
+                    ->orWhere('jabatan_kepegawaian', 'LIKE', '%Sekretaris%');
             })->get();
 
         $lembaga = Lembaga::where('kode_lembaga', $kodeLembaga)->first();
@@ -199,8 +203,12 @@ class SuratTugasKhususController extends Controller
         $pejabats = Pegawai::where('kode_lembaga', $kodeLembaga)
             ->where(function ($query) {
                 $query->whereHas('jabatan', function ($jabatanQuery) {
-                    $jabatanQuery->where('nama_jabatan', 'LIKE', '%Kepala%');
-                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%');
+                    $jabatanQuery->where(function ($q) {
+                        $q->where('nama_jabatan', 'LIKE', '%Kepala%')
+                            ->orWhere('nama_jabatan', 'LIKE', '%Sekretaris%');
+                    });
+                })->orWhere('jabatan_kepegawaian', 'LIKE', '%Kepala%')
+                    ->orWhere('jabatan_kepegawaian', 'LIKE', '%Sekretaris%');
             })->get();
 
         $kopKhususes = KopKhusus::where('kode_lembaga', $kodeLembaga)
